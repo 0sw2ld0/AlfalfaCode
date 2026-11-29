@@ -1,1 +1,5 @@
-El formato de pantallas de PACAI se llama ahora PACAI UI Lang, sin el «3»: el número venía de la lluvia de ideas que lo propuso, no de una versión.
+En macOS, las órdenes salen a internet por un proxy que pregunta una vez por dominio: sólo esta orden, este dominio durante la sesión o siempre en este proyecto.
+El proyecto puede aprobar o bloquear dominios de antemano en .alfalfa/ajustes.json (red.dominios.permitidos y red.dominios.bloqueados).
+Una orden que falla por no tener red pide red dentro del sandbox, en vez de ofrecer salir de él.
+Las contraseñas y claves de las órdenes (PGPASSWORD=…, curl -u, --token…) se tachan antes de guardarlas en el historial y la transcripción.
+La hoja del indicador de contexto es ahora una alfalfa que crece con la sesión y vuelve a ser un brote al compactar.
