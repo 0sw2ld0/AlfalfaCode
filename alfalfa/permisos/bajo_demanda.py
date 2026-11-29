@@ -351,8 +351,9 @@ class OnRequestPolicy:
         if host in almacen.bloqueados():
             runtime.manager.event(runtime.task, 'system', 'Red bloqueada por el proyecto: ' + host)
             return False
-        # Tras leer contenido externo, lo aprobado antes no vale y sólo se concede para esta orden
-        # (como la red y la salida del sandbox: un texto de fuera no hereda la confianza del usuario).
+        # Tras leer contenido externo, lo aprobado antes (también lo del proyecto) no vale y sólo se
+        # concede para esta orden (como la red y la salida del sandbox: un texto de fuera no hereda
+        # la confianza del usuario).
         origenes = contaminada(runtime)
         if not origenes and almacen.permitido(host):
             return True

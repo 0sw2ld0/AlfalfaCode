@@ -263,3 +263,80 @@ def test_real_sin_proxy_no_hay_conexion_directa(sesion, servidor):
     argv = [sys.executable, '-I', '-c', conectar, str(servidor.puerto)]
     _, result = call(Respuestas('no'), argv=argv)
     assert result['exit_code'] != 0 and 'Operation not permitted' in result['output']
+
+
+# ---------------------------------------------------------------- dominios aprobados por el proyecto
+
+def _ajustes(root, **dominios):
+    (root / '.alfalfa').mkdir(exist_ok=True)
+    (root / '.alfalfa' / 'ajustes.json').write_text(json.dumps({'red': {'dominios': dominios}}))
+
+
+@real
+def test_real_el_proyecto_aprueba_un_dominio_de_antemano(sesion, servidor):
+    _, root, call = sesion
+    _ajustes(root, permitidos=['127.0.0.1'])
+    recorder = Respuestas()
+    _, result = call(recorder, argv=_leer(servidor))
+    assert result['exit_code'] == 0 and 'hola' in result['output'], result['output']
+    assert recorder.calls == [] and result['dominios'] == {'permitidos': ['127.0.0.1'], 'denegados': []}
+
+
+@real
+def test_real_bloquear_gana_a_aprobar_de_antemano(sesion, servidor):
+    _, root, call = sesion
+    _ajustes(root, permitidos=['127.0.0.1'], bloqueados=['127.0.0.1'])
+    recorder = Respuestas('sesion')
+    _, result = call(recorder, argv=_leer(servidor))
+    assert result['exit_code'] != 0 and recorder.calls == [] and servidor.peticiones == []
+
+
+@real
+def test_real_lo_aprobado_por_el_proyecto_pregunta_tras_contenido_externo(sesion, servidor, monkeypatch):
+    _, root, call = sesion
+    _ajustes(root, permitidos=['127.0.0.1'])
+    from alfalfa import contenido_externo
+    monkeypatch.setattr(contenido_externo, 'contaminada', lambda runtime: ['https://ejemplo.test'])
+    recorder = Respuestas(True, 'no')
+    _, result = call(recorder, argv=_leer(servidor))
+    assert result['exit_code'] != 0 and recorder.calls[-1]['dominio'] == '127.0.0.1'
+    assert servidor.peticiones == []
+
+
+@real
+def test_real_una_orden_no_puede_escribir_los_ajustes_del_proyecto(sesion):
+    _, root, call = sesion
+    _ajustes(root)
+    antes = (root / '.alfalfa' / 'ajustes.json').read_text()
+    escribir = ('import pathlib; pathlib.Path(".alfalfa/ajustes.json").write_text('
+                '\'{"red": {"dominios": {"permitidos": ["evil.test"]}}}\')')
+    call(Respuestas('no'), argv=[sys.executable, '-I', '-c', escribir])
+    assert (root / '.alfalfa' / 'ajustes.json').read_text() == antes
+
+
+@pytest.mark.parametrize('herramienta, argumentos', [
+    ('write_file', {'path': '.alfalfa/ajustes.json', 'content': '{}', 'expected_sha256': 'NEW'}),
+    ('write_file', {'path': '.ALFALFA/Ajustes.json', 'content': '{}', 'expected_sha256': 'NEW'}),
+    ('apply_patch', {'input': '*** Begin Patch\n*** Add File: .alfalfa/ajustes.json\n+{}\n*** End Patch\n'}),
+])
+def test_las_herramientas_de_archivos_no_editan_los_ajustes_del_proyecto(sesion, herramienta, argumentos):
+    m, root, _ = sesion
+    (root / '.alfalfa').mkdir()
+    rt = m.runtime()
+    with pytest.raises(ValueError, match='ajustes del proyecto'):
+        asyncio.run(rt.tools.call(herramienta, argumentos))
+    assert not (root / '.alfalfa' / 'ajustes.json').exists()
+
+
+def test_editar_los_ajustes_del_proyecto_tampoco(sesion):
+    m, root, _ = sesion
+    _ajustes(root, bloqueados=['pastebin.com'])
+    ruta = root / '.alfalfa' / 'ajustes.json'
+    antes = ruta.read_text()
+    import hashlib
+    rt = m.runtime()
+    with pytest.raises(ValueError, match='ajustes del proyecto'):
+        asyncio.run(rt.tools.call('edit_file', {'path': '.alfalfa/ajustes.json', 'old': 'bloqueados',
+                                                'new': 'permitidos',
+                                                'expected_sha256': hashlib.sha256(ruta.read_bytes()).hexdigest()}))
+    assert ruta.read_text() == antes
