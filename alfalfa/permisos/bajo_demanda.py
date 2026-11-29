@@ -10,6 +10,9 @@ intento, cuando la orden
   restricciones de escritura;
 - pide `sandbox_permissions: require_escalated` con justificación, o el
   sandbox no arranca: se aprueba ejecutarla sin sandbox;
+- corrió sin red y falló al conectarse (denegacion.parece_red_cortada): se
+  conserva ese resultado y se repite con red, dentro del sandbox, con la misma
+  tarjeta de red que si hubiera declarado `needs_network`;
 - falló con una denegación probable del sandbox (denegacion.py): se conserva
   ese resultado y se pide un reintento explícito, sin sandbox, de la misma
   orden. El reintento no vuelve a reintentarse.
@@ -35,7 +38,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from ..seatbelt import AISLADAS, SandboxUnavailable, nombre_del_sandbox
-from .denegacion import is_likely_sandbox_denied
+from .denegacion import is_likely_sandbox_denied, parece_red_cortada
 from .peligrosos import FORCED_RM, SUDO, dangerous_command_match, executable_name_lookup_key
 
 PELIGROSO = 'peligroso'
@@ -260,6 +263,15 @@ class OnRequestPolicy:
                             reglas=self.reglas)
         extra = {'intento': attempt, 'permisos': reasons, 'red': network or label == 'none'}
         result = await launch(command, label, extra)
+        if label in AISLADAS and not network and self._red_cortada(result):
+            # Le faltó la red: se repite con red y dentro del sandbox (la tarjeta de red de siempre), en vez
+            # de pedir sacarla del sandbox. Si con red el sandbox la sigue bloqueando, se ofrece salir.
+            attempt, result, fin = await self._reintento_con_red(
+                runtime, argv, args, attempt, result, launch, label=label, danger=danger_fuera, ruled=ruled,
+                peligrosa=peligrosa, rule_text=rule_text, equipo=equipo, justification=justification,
+                unsandboxed_timeout=unsandboxed_timeout)
+            if fin:
+                return result
         if label not in AISLADAS or not self._denied(label, result):
             return result
         # Se conserva el intento fallido tal como quedó registrado.
@@ -281,13 +293,63 @@ class OnRequestPolicy:
             return result
         again = await launch(list(argv), 'none', {'intento': retry, 'reintento_de': attempt,
                                                    'permisos': retry_reasons, 'red': True})
+        self._enlazar(runtime, attempt, label, result, again)
+        return again
+
+    async def _reintento_con_red(self, runtime, argv, args, attempt, result, launch, *, label, danger, ruled,
+                                 peligrosa, rule_text, equipo, justification, unsandboxed_timeout):
+        """Repite con red, en el sandbox, una orden que falló por no tenerla. Devuelve
+        (intento, resultado, fin): `fin` es falso si toca seguir con el reintento sin sandbox de siempre."""
+        from ..seatbelt.compiladores import dentro_del_sandbox
+        try:
+            command = await with_network(runtime.process_sandbox).prepare(dentro_del_sandbox(argv))
+        except SandboxUnavailable:
+            return attempt, result, False
+        result['red_cortada'] = True
+        self._annotate(runtime, result, red_cortada=True)
+        retry = uuid4().hex[:16]
+        # Como si la hubiera pedido con `needs_network`: sin tarjeta si es una consulta que sólo lee o si
+        # una regla `con_red` ya la deja; lo peligroso se mira entero, porque con red no hay atenuante.
+        reasons = []
+        if not lectura_de_red(argv, runtime) and not self._red_por_regla(runtime, argv, ruled, peligrosa):
+            reasons.append(RED)
+        if danger:
+            reasons.append(PELIGROSO)
+        if equipo and ruled == 'preguntar':
+            reasons.append(REGLA_USUARIO)
+        if reasons:
+            try:
+                await self._ask(runtime, argv, args, reasons, retry, unsandboxed_timeout,
+                                justification=justification, previous=attempt, danger=danger,
+                                failure=self._denial_text(attempt, result), equipo=equipo,
+                                rule=rule_text if equipo else None, reglas=self.reglas)
+            except ValueError as exc:
+                result['reintento'] = 'rechazado: ' + str(exc)
+                self._annotate(runtime, result, reintento='rechazado')
+                return attempt, result, True
+        else:
+            runtime.manager.event(runtime.task, 'system',
+                                  'Repetida con red, en el sandbox: ' + shlex.join(argv)[:300])
+        again = await launch(command, label, {'intento': retry, 'reintento_de': attempt, 'permisos': reasons,
+                                              'red': True})
+        self._enlazar(runtime, attempt, label, result, again)
+        return retry, again, not self._denied(label, again)
+
+    @staticmethod
+    def _enlazar(runtime, attempt, label, result, again):
+        """El reintento lleva el intento fallido y, desde ahora, es el que cuenta."""
         again['intento_previo'] = {'intento': attempt, 'sandbox': label, 'exit_code': result.get('exit_code'),
                                    'output': str(result.get('output') or '')[-PREVIOUS_OUTPUT:]}
         evidencia = getattr(runtime, 'evidence', None)
         if evidencia is not None and hasattr(evidencia, 'repetida_sin_sandbox'):
             # Ahora cuenta el reintento: el fallo de dentro era del sandbox, no de la orden.
             evidencia.repetida_sin_sandbox(result.get('operation_id'), again.get('operation_id'))
-        return again
+
+    @staticmethod
+    def _red_cortada(result):
+        if result.get('timed_out') or result.get('exception') or result.get('output_limit_exceeded'):
+            return False
+        return parece_red_cortada(result.get('exit_code'), result.get('output') or '')
 
     def _red_por_regla(self, runtime, argv, ruled, peligrosa):
         """¿Quita una regla `con_red` la pregunta de red de esta orden? Como la salida del sandbox

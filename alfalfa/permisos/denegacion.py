@@ -63,6 +63,28 @@ _LANZAMIENTO_FALLIDO = re.compile(
     re.IGNORECASE)
 
 
+# La orden corrió en el sandbox sin red y falló al conectarse: DNS que no resuelve, conexión cortada o el
+# EPERM con que Seatbelt contesta a `connect()` («[Errno 1] Operation not permitted» en una salida que habla
+# de una URL, un socket o una conexión; Python pone la llamada en el traceback y el error en otra línea).
+# Lo que falta es la red, no salir del sandbox. Si se confunde con una escritura bloqueada, el reintento con
+# red vuelve a fallar y se ofrece salir del sandbox como antes.
+_RED_CORTADA = re.compile(
+    r"could not resolve host|nodename nor servname|name or service not known|temporary failure in name resolution"
+    r"|getaddrinfo|eai_again|enotfound|network is unreachable|no route to host|failed to connect"
+    r"|couldn't connect to server|could not connect|network-outbound|connect eperm",
+    re.IGNORECASE)
+_EPERM = re.compile(r'operation not permitted', re.IGNORECASE)
+_PISTA_DE_RED = re.compile(r'connect|conectar|socket|urlopen|https?://', re.IGNORECASE)
+
+
+def parece_red_cortada(exit_code, aggregated=''):
+    """¿Falló la orden porque no tenía red? Sólo vale para un intento en el sandbox sin red."""
+    if exit_code == 0 or type(exit_code) is not int:
+        return False
+    texto = sin_fallos_de_lanzamiento(aggregated)
+    return bool(_RED_CORTADA.search(texto) or (_EPERM.search(texto) and _PISTA_DE_RED.search(texto)))
+
+
 def sin_fallos_de_lanzamiento(texto):
     """El texto sin las líneas de sandbox-exec que sólo dicen que el programa no existe."""
     return _LANZAMIENTO_FALLIDO.sub('', str(texto or ''))
