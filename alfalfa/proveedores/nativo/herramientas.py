@@ -416,8 +416,9 @@ TOOLS = [
 # Contrato on-request de AlfalfaCode (permisos/bajo_demanda.py). Sólo lo ofrece
 # un runtime con command_policy; los agentes del integrador siguen viendo TOOLS.
 ON_REQUEST_PROPERTIES = {
-    'needs_network': {'type': 'boolean', 'description': 'true if the command needs network access; '
-                      'the user is asked before network is enabled and writes stay sandboxed.'},
+    'needs_network': {'type': 'boolean', 'description': 'true only for non-HTTP network (ssh, raw sockets): '
+                      'the user is asked for this command and it gets full network; writes stay sandboxed. '
+                      'Do not set it for HTTP(S): that already goes through a proxy that asks once per domain.'},
     'sandbox_permissions': {'type': 'string', 'enum': ['use_default', 'require_escalated'],
                             'description': 'require_escalated asks the user to run outside the sandbox; '
                             'only when the sandbox cannot work. Requires justification.'},
@@ -537,8 +538,10 @@ LIST_AGENTS_TOOL = schema(
 AGENT_TOOLS = [SPAWN_AGENT_TOOL, WAIT_AGENT_TOOL, SEND_INPUT_TOOL, CLOSE_AGENT_TOOL, LIST_AGENTS_TOOL]
 ON_REQUEST_DESCRIPTION = ('Run exact argv in the workspace inside the Seatbelt sandbox: it writes only '
                           'to the workspace, $TMPDIR and /private/tmp; in .git only hooks and config are '
-                          'read-only, so local git (switch -c, add, commit, stash, merge) just works; there is no '
-                          'network. Normal commands run without asking; dangerous commands (rm with force, '
+                          'read-only, so local git (switch -c, add, commit, stash, merge) just works. HTTP(S) goes out '
+                          'through a proxy (HTTP_PROXY/HTTPS_PROXY are set) that asks the user once per domain; '
+                          'a 403 from the proxy means the user denied that domain: do not retry it. Normal '
+                          'commands run without asking; dangerous commands (rm with force, '
                           'sudo), needs_network and require_escalated ask the user first. A failure that '
                           'looks like a sandbox denial asks the user to retry the same argv without sandbox; '
                           'do not retry it yourself. With require_escalated or needs_network, add prefix_rule (e.g. '
@@ -1685,6 +1688,9 @@ class WorkspaceTools:
         # workspace cambió»): GLM repitió cinco veces un diff --check en verde.
         env['GIT_OPTIONAL_LOCKS'] = '0'
         env.update(self.runtime.process_env)
+        # El proxy de dominios (permisos/proxy_red.py) llega en `extra` y no se registra con el resultado.
+        extra = dict(extra or {})
+        env.update(extra.pop('_entorno', None) or {})
         from ...seatbelt import AISLADAS
         if sandbox in AISLADAS:
             # La caché de Clang y Swift vive en ~/.cache, fuera de lo que el sandbox deja escribir.

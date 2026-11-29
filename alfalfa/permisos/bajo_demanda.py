@@ -6,13 +6,18 @@ el sandbox Seatbelt sin preguntar, y se pide permiso, una sola vez por
 intento, cuando la orden
 
 - es peligrosa (peligrosos.py): se aprueba para ejecutarla en el sandbox;
-- declara `needs_network`: se aprueba la variante con red, que conserva las
-  restricciones de escritura;
+- se conecta por HTTP(S) a un dominio nuevo: en Seatbelt toda orden sin
+  `needs_network` (salvo en segundo plano) sale sólo por el proxy de dominios del
+  arnés (proxy_red.py), que pregunta una vez por dominio, como el sandbox de
+  Claude Code;
+- declara `needs_network` (toda la red: ssh, sockets propios): se aprueba la
+  variante con red, que conserva las restricciones de escritura;
 - pide `sandbox_permissions: require_escalated` con justificación, o el
   sandbox no arranca: se aprueba ejecutarla sin sandbox;
-- corrió sin red y falló al conectarse (denegacion.parece_red_cortada): se
-  conserva ese resultado y se repite con red, dentro del sandbox, con la misma
-  tarjeta de red que si hubiera declarado `needs_network`;
+- corrió sin toda la red y falló al conectarse sin que el usuario negara un
+  dominio (denegacion.parece_red_cortada; p. ej. ssh o un socket propio): se
+  conserva ese resultado y se repite con toda la red, dentro del sandbox, con la
+  tarjeta de red de siempre;
 - falló con una denegación probable del sandbox (denegacion.py): se conserva
   ese resultado y se pide un reintento explícito, sin sandbox, de la misma
   orden. El reintento no vuelve a reintentarse.
@@ -32,6 +37,7 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import os
 import shlex
 import unicodedata
 from pathlib import Path
@@ -40,6 +46,7 @@ from uuid import uuid4
 from ..seatbelt import AISLADAS, SandboxUnavailable, nombre_del_sandbox
 from .denegacion import is_likely_sandbox_denied, parece_red_cortada
 from .peligrosos import FORCED_RM, SUDO, dangerous_command_match, executable_name_lookup_key
+from .proxy_red import ProxyDeDominios
 
 PELIGROSO = 'peligroso'
 RED = 'red'
@@ -122,6 +129,22 @@ def request_options(args):
         raise ValueError('Solicitud de salida del sandbox rechazada: require_escalated exige una justification '
                          'que explique por qué la orden no puede correr en el sandbox; la orden no se ejecutó.')
     return mode == REQUIRE_ESCALATED, network, justification.strip() if justification else None
+
+
+def _proxy_posible(sandbox, args):
+    """El proxy de dominios sólo con Seatbelt (bwrap no tiene cómo limitar la salida a un puerto) y no en
+    segundo plano, donde la orden sigue viva cuando su proxy ya cerró. ALFALFA_RED_POR_DOMINIO=0 lo apaga."""
+    from ..seatbelt import SeatbeltSandbox
+    return (isinstance(sandbox, SeatbeltSandbox) and args.get('background') is not True
+            and os.environ.get('ALFALFA_RED_POR_DOMINIO', '1') != '0')
+
+
+def with_proxy(sandbox, puerto):
+    """La misma política de escritura que `sandbox`, con red sólo hacia el proxy de dominios."""
+    limitado = copy.copy(sandbox)
+    limitado.network = False
+    limitado.proxy_port = puerto
+    return limitado
 
 
 def with_network(sandbox):
@@ -210,6 +233,9 @@ class OnRequestPolicy:
             # El usuario ya dejó correr esta misma orden sin sandbox en esta sesión: el
             # intento en el sandbox iba a fallar igual (como el reintento cacheado de Codex).
             escalated = True
+        # `red_abierta`: la orden corre con toda la red (`needs_network`, que pregunta por orden). Sin
+        # ella sale sólo por el proxy de dominios, que pregunta una vez por dominio (proxy_red.py).
+        proxy, red_abierta = None, network
         if escalated:
             reasons.append(SALIR)
         else:
@@ -219,14 +245,23 @@ class OnRequestPolicy:
                     raise SandboxUnavailable('No hay sandbox configurado.')
                 # SwiftPM no puede abrir su sandbox dentro del nuestro (seatbelt/compiladores.py).
                 from ..seatbelt.compiladores import dentro_del_sandbox
-                command = await (with_network(sandbox) if network else sandbox).prepare(dentro_del_sandbox(argv))
+                if not network and _proxy_posible(sandbox, args):
+                    proxy = await ProxyDeDominios(
+                        lambda host, puerto: self._dominio(runtime, argv, args, attempt, host, puerto)).abrir()
+                    red_abierta, elegido = False, with_proxy(sandbox, proxy.puerto)
+                else:
+                    elegido = with_network(sandbox) if network else sandbox
+                command = await elegido.prepare(dentro_del_sandbox(argv))
                 label = getattr(sandbox, 'etiqueta', 'seatbelt')
             except SandboxUnavailable as exc:
+                if proxy is not None:
+                    await proxy.cerrar()
+                    proxy, red_abierta = None, network
                 failure = str(exc)
                 reasons.append(SALIR)
                 runtime.manager.event(runtime.task, 'system',
                                       'Sandbox ' + nombre_del_sandbox() + ' no disponible: ' + failure)
-            if network and not lectura_de_red(argv, runtime):
+            if red_abierta and not lectura_de_red(argv, runtime):
                 if label in AISLADAS and self._red_por_regla(runtime, argv, ruled, peligrosa):
                     # «No volver a preguntar» en una tarjeta de red: la red, y nada más, sin tarjeta.
                     runtime.manager.event(runtime.task, 'system', 'Red permitida siempre por ' + str(rule_text)
@@ -236,11 +271,11 @@ class OnRequestPolicy:
         # Fuera del sandbox (el reintento) vale lo que se ve sin él; dentro y sin red, sólo lo que
         # de verdad puede hacer daño ahí (permisos/peligrosos.py, `dentro_del_sandbox`).
         danger_fuera = danger
-        if danger and label in AISLADAS and not network:
+        if danger and label in AISLADAS and not red_abierta:
             danger = dangerous_command_match(argv, dentro_del_sandbox=True)
         from . import modos
         modo = modos.modo_de(runtime.task)
-        if (modo == modos.TURBO and danger == FORCED_RM and label in AISLADAS and not network
+        if (modo == modos.TURBO and danger == FORCED_RM and label in AISLADAS and not red_abierta
                 and ruled != 'preguntar'):
             from ..contenido_externo import contaminada
             if not contaminada(runtime) and _borrado_local(argv, tools.root, tools.command_cwd(args)):
@@ -256,14 +291,25 @@ class OnRequestPolicy:
             raiz = Path(tools.root)
             if not solo_lectura(list(argv), raiz, None if Path(carpeta) == raiz.resolve() else Path(carpeta)):
                 reasons.append(modos.MOTIVO_MODO)
-        if reasons:
-            await self._ask(runtime, argv, args, reasons, attempt, unsandboxed_timeout,
-                            justification=justification, failure=failure, danger=danger,
-                            rule=rule_text if ruled == 'preguntar' else None, equipo=equipo,
-                            reglas=self.reglas)
-        extra = {'intento': attempt, 'permisos': reasons, 'red': network or label == 'none'}
-        result = await launch(command, label, extra)
-        if label in AISLADAS and not network and self._red_cortada(result):
+        try:
+            if reasons:
+                await self._ask(runtime, argv, args, reasons, attempt, unsandboxed_timeout,
+                                justification=justification, failure=failure, danger=danger,
+                                rule=rule_text if ruled == 'preguntar' else None, equipo=equipo,
+                                reglas=self.reglas)
+            extra = {'intento': attempt, 'permisos': reasons, 'red': red_abierta or label == 'none'}
+            if proxy is not None:
+                extra.update(red_por_dominio=True, _entorno=proxy.entorno())
+            result = await launch(command, label, extra)
+        finally:
+            if proxy is not None:
+                visitados = proxy.dominios()
+                await proxy.cerrar()
+        denegados = []
+        if proxy is not None and (visitados['permitidos'] or visitados['denegados']):
+            result['dominios'] = visitados
+            denegados = visitados['denegados']
+        if label in AISLADAS and not red_abierta and not denegados and self._red_cortada(result):
             # Le faltó la red: se repite con red y dentro del sandbox (la tarjeta de red de siempre), en vez
             # de pedir sacarla del sandbox. Si con red el sandbox la sigue bloqueando, se ofrece salir.
             attempt, result, fin = await self._reintento_con_red(
@@ -295,6 +341,37 @@ class OnRequestPolicy:
                                                    'permisos': retry_reasons, 'red': True})
         self._enlazar(runtime, attempt, label, result, again)
         return again
+
+    async def _dominio(self, runtime, argv, args, attempt, host, puerto):
+        """¿Puede la orden conectarse a `host`? Pregunta si no está aprobado (proxy_red.py)."""
+        from ..contenido_externo import MOTIVO as EXTERNO
+        from ..contenido_externo import contaminada
+        from . import dominios
+        almacen = dominios.de(runtime)
+        if host in almacen.bloqueados():
+            runtime.manager.event(runtime.task, 'system', 'Red bloqueada por el proyecto: ' + host)
+            return False
+        # Tras leer contenido externo, lo aprobado antes no vale y sólo se concede para esta orden
+        # (como la red y la salida del sandbox: un texto de fuera no hereda la confianza del usuario).
+        origenes = contaminada(runtime)
+        if not origenes and almacen.permitido(host):
+            return True
+        destino = host if puerto in (80, 443) else host + ':' + str(puerto)
+        request = {'argv': list(argv), 'purpose': 'Conectarse a ' + destino + ' · ' + str(args['purpose']),
+                   'motivo': RED, 'motivos': [RED] + ([EXTERNO] if origenes else []), 'intento': attempt,
+                   'red': True, 'dominio': host}
+        if origenes:
+            request['origen_externo'] = ', '.join(origenes[-6:])
+        else:
+            # Los alcances del permiso de un sitio: una vez, la sesión o siempre en este proyecto.
+            request['sitio'] = {'origen': host, 'proyecto': str(almacen.root)}
+        respuesta = await runtime.approve(request)
+        alcance = respuesta if respuesta in dominios.ALCANCES and not origenes else dominios.UNA_VEZ
+        almacen.conceder(host, alcance)
+        if alcance != dominios.UNA_VEZ:
+            runtime.manager.event(runtime.task, 'system', 'Red permitida para ' + host
+                                  + (' en esta sesión' if alcance == dominios.SESION else ' en este proyecto'))
+        return True
 
     async def _reintento_con_red(self, runtime, argv, args, attempt, result, launch, *, label, danger, ruled,
                                  peligrosa, rule_text, equipo, justification, unsandboxed_timeout):
