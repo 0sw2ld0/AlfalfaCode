@@ -91,6 +91,17 @@ def test_turbo_borra_archivo_del_proyecto_sin_preguntar(sesion):
 
 
 @con_sandbox
+def test_turbo_conserva_el_permiso_de_cada_dominio(sesion):
+    _, root, call = sesion
+    recorder = Recorder('no')
+    result = call('turbo', recorder, 'run_command', purpose='Consultar un servicio',
+                  argv=[sys.executable, '-c', 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:9/")'])
+    assert result['exit_code'] != 0 and result['dominios']['denegados'] == ['127.0.0.1']
+    pedido, = recorder.calls
+    assert pedido['motivo'] == 'red' and pedido['dominio'] == '127.0.0.1'
+
+
+@con_sandbox
 @pytest.mark.parametrize('opciones, motivo', [
     ({'needs_network': True}, 'red'),
     ({'sandbox_permissions': 'require_escalated', 'justification': 'Prueba de salida del sandbox'}, 'salir_sandbox'),

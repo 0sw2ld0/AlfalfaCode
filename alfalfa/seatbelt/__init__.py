@@ -371,6 +371,8 @@ class SeatbeltSandbox:
         self.root = root
         self.protegidas = hogares_protegidos((*protegidas, *(p for p in carpetas_protegidas(root) if p.exists())))
         self.network = network is True
+        # Puerto del proxy de dominios: la única red de la variante `with_proxy` (permisos/bajo_demanda.py).
+        self.proxy_port = None
         self.tmpdir = tmpdir
         self.home = home
         self.executable = executable
@@ -469,6 +471,10 @@ class SeatbeltSandbox:
         ]
         if self.network:
             sections.append('(allow network-outbound)\n(allow network-inbound)\n'
+                            + NETWORK_POLICY + TLS_TRUST_POLICY)
+        elif getattr(self, "proxy_port", None) is not None:
+            # Sólo el proxy de dominios del arnés (permisos/proxy_red.py): sin DNS ni otra salida.
+            sections.append('(allow network-outbound (remote ip "localhost:' + str(int(self.proxy_port)) + '"))\n'
                             + NETWORK_POLICY + TLS_TRUST_POLICY)
         else:
             sections.append('')

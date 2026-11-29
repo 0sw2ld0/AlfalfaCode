@@ -73,7 +73,10 @@ Emplea argv literal en run_command y run_checks, sin shell: una ruta con espacio
 va entera en un elemento, sin comillas ni barras.
 Las órdenes corren en un sandbox Seatbelt: escriben sólo en la carpeta, $TMPDIR y
 /private/tmp, de .git sólo sus hooks y config son de solo lectura (ramas, commits
-y stash funcionan sin permiso) y no hay red. write_file, edit_file y
+y stash funcionan sin permiso). HTTP y HTTPS salen por un proxy (HTTP_PROXY y
+HTTPS_PROXY ya están puestos) que pregunta al usuario una vez por dominio; un 403
+del proxy es que lo negó: no lo repitas. needs_network (toda la red, pregunta en
+cada orden) sólo para lo que no es HTTP: ssh, sockets propios. write_file, edit_file y
 apply_patch sólo escriben dentro de la carpeta: deja tus archivos de prueba y
 temporales en .tmp-alfalfa/ (el arnés lo trata como temporal) y no los incluyas en
 los commits. Una orden normal no pide

@@ -165,7 +165,7 @@ def test_real_normal_command_runs_sandboxed_without_asking(session, tool):
     assert recorder.calls == []
     assert (root / 'hecho').read_text() == 'x'
     [launched] = commands(spawned)
-    assert launched[0] == SANDBOX_EXEC and 'network-outbound' not in launched[2]
+    assert launched[0] == SANDBOX_EXEC and '(allow network-outbound)' not in launched[2]
 
 
 # ---------------------------------------------------------------- red
@@ -236,7 +236,7 @@ def test_real_connection_without_network_asks_for_network_not_to_leave_the_sandb
 @real
 def test_real_denied_network_retry_launches_nothing_more(session):
     rt, root, call, spawned = session
-    argv = PY + ['import urllib.request; urllib.request.urlopen("http://127.0.0.1:9/")']
+    argv = PY + ['import socket; socket.create_connection(("127.0.0.1", 9), 5)']
     recorder = Recorder()
     result = call(recorder, argv=argv)
     assert result['exit_code'] != 0 and result['reintento'].startswith('rechazado')
@@ -276,7 +276,7 @@ def test_real_approved_dangerous_command_stays_sandboxed_without_network(session
     assert request['motivo'] == 'peligroso' and request['regla'] == 'rm con opción de fuerza'
     assert 'sin_sandbox' not in request and 'red' not in request
     [launched] = commands(spawned)
-    assert launched[0] == SANDBOX_EXEC and 'network-outbound' not in launched[2]
+    assert launched[0] == SANDBOX_EXEC and '(allow network-outbound)' not in launched[2]
     assert result['sandbox'] == 'seatbelt' and result['red'] is False
     # La misma aprobación no permite salir: rm -rf fuera del sandbox falla y pide reintento.
     keep = outside_home / 'conservar'

@@ -2168,8 +2168,9 @@ class NativeRuntime:
             # aquí (Detener, cerrar la app) no queda «incierta». El reintento fuera del sandbox no
             # cuenta: esa tarjeta sale después de que la orden ya corriera dentro.
             llamada = self._llamada
+            # Tampoco la de un dominio: la pide el proxy mientras la orden ya corre.
             if (llamada is None or llamada.get('status') != 'executing'
-                    or 'reintento' in (args.get('motivos') or ())):
+                    or 'reintento' in (args.get('motivos') or ()) or args.get('dominio')):
                 llamada = None
             else:
                 llamada['status'] = ESPERANDO_PERMISO

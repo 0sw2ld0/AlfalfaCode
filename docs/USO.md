@@ -728,8 +728,9 @@ El cliente sigue usando los mismos mensajes de sesión, herramientas y permisos 
 (`alfalfa/permisos/bajo_demanda.py`), que sólo activa `TerminalManager`
 y por tanto `alfalfa`, `alfalfa --stdio` y Alfalfa Mac por igual. Los agentes de
 un integrador que use `NativeRuntime` directamente no la usan. Cada orden corre en el sandbox Seatbelt: escribe sólo en la
-carpeta de trabajo, `$TMPDIR` y `/private/tmp`, `.git` es de solo lectura y no
-hay red. **Una orden normal se ejecuta sin preguntar.** Cada intento tiene como
+carpeta de trabajo, `$TMPDIR` y `/private/tmp`, `.git` es de solo lectura y sólo
+sale a internet por el proxy de dominios (ver «Red por dominio»). **Una orden normal
+se ejecuta sin preguntar.** Cada intento tiene como
 máximo una decisión del usuario, que reúne todos sus motivos; lo que concede
 es el alcance del más amplio (reintento > salir del sandbox > red > peligroso),
 y así lo dicen la pregunta de la terminal y la tarjeta de Alfalfa Mac. Hay
@@ -738,9 +739,40 @@ cuatro:
 | Motivo | Cuándo | Qué concede aprobar |
 |---|---|---|
 | `peligroso` | `rm` con `-f`/`--force` (también `-rf`, `-fr` o `-vf`, siempre antes de `--`), cualquier `sudo`, y las mismas órdenes tras `env`, `trap`, `eval` o dentro de `bash`/`sh`/`zsh -c`. También lo que no se puede analizar: más de 8 envoltorios anidados, heredocs, comillas sin cerrar o una shell con guion dinámico, y una palabra dinámica (`$X`, glob) sin comillas o en posición de opción u orden entre los argumentos de `env`. | Ejecutarla **dentro** del sandbox, sin red. No abre la red ni permite salir. |
-| `red` | El modelo declara `needs_network: true`. | Esa orden corre con la variante de red de Seatbelt. Las restricciones de escritura y de `.git` no cambian. |
+| `red` | La orden se conecta por HTTP(S) a un dominio que no está aprobado (proxy de dominios). La de toda la red, cuando el modelo declara `needs_network: true` (ssh, sockets propios) o cuando la orden falla por no tener red sin que se negara un dominio. | Por dominio: conectarse a ese dominio, una vez, la sesión o siempre en el proyecto. Toda la red: esa orden corre con la variante de red de Seatbelt. Las restricciones de escritura y de `.git` no cambian. |
 | `salir_sandbox` | El modelo pide `sandbox_permissions: "require_escalated"` con una `justification` de 10 a 500 caracteres. Sin justificación válida se rechaza antes de preguntar. También cuando Seatbelt falta o no arranca. | Ejecutar esa orden **sin sandbox**, con los permisos del usuario y con red. |
 | `reintento` | Un intento en el sandbox falló y parece una denegación: código distinto de 0 y una palabra indicadora (`operation not permitted`, `permission denied`, `read-only file system`, `sandbox`…) en la salida. Se revisan las palabras antes que los códigos 2, 126 y 127, como en `denial.rs`. Un fallo ordinario, un plazo vencido o una salida excesiva no lo provocan. | Repetir **una vez** y sin sandbox exactamente el mismo argv. El intento fallido queda registrado con su resultado; el nuevo lleva `reintento_de` y nunca vuelve a reintentarse. |
+
+### Red por dominio
+
+En macOS, cada orden del sandbox (salvo en segundo plano) sale a internet sólo por un
+proxy HTTP que abre el arnés para ella en `127.0.0.1`: Seatbelt sólo le deja
+conectarse a ese puerto, y `HTTP_PROXY`, `HTTPS_PROXY` y `ALL_PROXY` apuntan a él
+(curl, git, pip, uv, npm, cargo, Python y Node con `NODE_USE_ENV_PROXY`). Como el
+sandbox de Claude Code, el proxy pregunta **una vez por dominio** con la tarjeta de
+red, que trae el dominio en el propósito y tres alcances:
+
+- **sólo esta orden** (`una_vez`);
+- **este dominio · sesión** (`sesion`): el resto de la sesión del motor;
+- **siempre · este proyecto** (`proyecto`): se guarda en
+  `~/.alfalfa/red/dominios/<sha256 de la carpeta>.json`, nunca en el proyecto.
+
+El permiso es del dominio exacto y vale para cualquier puerto. Un 403 del proxy
+quiere decir que el usuario lo negó. Un nombre que resuelve a esta máquina
+(loopback, enlace local) no se abre por ese nombre: hay que pedir la dirección
+(`127.0.0.1`) o `localhost`. Tras leer contenido externo, lo aprobado no vale y se
+pregunta de nuevo sólo para esa orden. El proyecto puede bloquear dominios en
+`.alfalfa/ajustes.json`:
+
+```json
+{"red": {"dominios": {"bloqueados": ["pastebin.com"]}}}
+```
+
+Lo que no habla HTTP con proxy (ssh, sockets propios) necesita `needs_network: true`,
+que pregunta por orden y le da toda la red, dentro del sandbox. Si el modelo lo olvida
+y la orden falla por eso, la tarjeta de red ofrece repetirla así.
+`ALFALFA_RED_POR_DOMINIO=0` apaga el proxy y vuelve a la tarjeta de red por orden de
+antes. En Linux (bwrap) no hay proxy todavía.
 
 ### No volver a preguntar
 
