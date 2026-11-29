@@ -90,7 +90,7 @@ def test_turbo_borra_archivo_del_proyecto_sin_preguntar(sesion):
     assert not archivo.exists() and recorder.calls == []
 
 
-@con_sandbox
+@real  # el proxy de dominios sólo existe con Seatbelt (macOS)
 def test_turbo_conserva_el_permiso_de_cada_dominio(sesion):
     _, root, call = sesion
     recorder = Recorder('no')
