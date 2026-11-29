@@ -761,12 +761,17 @@ El permiso es del dominio exacto y vale para cualquier puerto. Un 403 del proxy
 quiere decir que el usuario lo negó. Un nombre que resuelve a esta máquina
 (loopback, enlace local) no se abre por ese nombre: hay que pedir la dirección
 (`127.0.0.1`) o `localhost`. Tras leer contenido externo, lo aprobado no vale y se
-pregunta de nuevo sólo para esa orden. El proyecto puede bloquear dominios en
-`.alfalfa/ajustes.json`:
+pregunta de nuevo sólo para esa orden. El proyecto puede aprobar dominios de antemano,
+sin tarjeta, y bloquear otros en `.alfalfa/ajustes.json` (si un dominio está en las dos
+listas, gana el bloqueo):
 
 ```json
-{"red": {"dominios": {"bloqueados": ["pastebin.com"]}}}
+{"red": {"dominios": {"permitidos": ["api.mesa247.pe"], "bloqueados": ["pastebin.com"]}}}
 ```
+
+Ese archivo lo escribe una persona, no el agente: el sandbox no deja que las órdenes
+escriban en `.alfalfa/`, y `write_file`, `edit_file` y `apply_patch` se niegan a editarlo.
+Lo aprobado así también vuelve a preguntar tras leer contenido externo.
 
 Lo que no habla HTTP con proxy (ssh, sockets propios) necesita `needs_network: true`,
 que pregunta por orden y le da toda la red, dentro del sandbox. Si el modelo lo olvida

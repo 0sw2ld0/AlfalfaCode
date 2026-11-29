@@ -840,6 +840,10 @@ class WorkspaceTools:
             if any(ruta_comparable(resolved) == ruta_comparable(p)
                    for p in getattr(self.runtime.manager, 'rutas_equipo', ())):
                 raise ValueError('La configuración de equipo se edita fuera de la sesión de AlfalfaCode.')
+            if ruta_comparable(resolved) == ruta_comparable(self.root / '.alfalfa' / 'ajustes.json'):
+                # Aprueba dominios de red de antemano (permisos/dominios.py): sólo lo escribe una persona.
+                raise ValueError('Los ajustes del proyecto (.alfalfa/ajustes.json) se editan fuera de la sesión '
+                                 'de AlfalfaCode: pídeselo al usuario.')
             if es_habilidad(self.root, resolved):
                 raise ValueError('Las habilidades se cambian con la herramienta habilidad y su tarjeta de aprobación; '
                                  'no con las herramientas de archivos.')

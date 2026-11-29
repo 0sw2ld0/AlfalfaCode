@@ -7,7 +7,9 @@ Tres alcances, los mismos que el permiso de un sitio del navegador:
   nunca en el proyecto, que el agente puede escribir.
 
 El permiso es del dominio exacto y vale para cualquier puerto, como `allowedDomains` del sandbox de
-Claude Code. El proyecto puede bloquear dominios en `.alfalfa/ajustes.json` (`red.dominios.bloqueados`).
+Claude Code. El proyecto puede aprobar dominios de antemano y bloquear otros en `.alfalfa/ajustes.json`
+(`red.dominios.permitidos` y `red.dominios.bloqueados`; bloquear gana). Ese archivo lo escribe una persona:
+el sandbox no deja que las órdenes escriban en `.alfalfa/` y las herramientas de archivos no lo editan.
 """
 from __future__ import annotations
 
@@ -52,16 +54,23 @@ class Dominios:
         except ValueError:
             return []
 
-    def bloqueados(self):
+    def _del_proyecto(self, clave):
         red = _leer(self.root / '.alfalfa' / 'ajustes.json').get('red', {})
         dominios = red.get('dominios', {}) if isinstance(red, dict) else {}
         try:
-            return set(lista(dominios.get('bloqueados', []))) if isinstance(dominios, dict) else set()
+            return set(lista(dominios.get(clave, []))) if isinstance(dominios, dict) else set()
         except ValueError:
             return set()
 
+    def bloqueados(self):
+        return self._del_proyecto('bloqueados')
+
+    def preaprobados(self):
+        """Los que el proyecto aprueba de antemano (`red.dominios.permitidos`)."""
+        return self._del_proyecto('permitidos')
+
     def permitido(self, host):
-        return host in self.sesion or host in self.guardados()
+        return host in self.sesion or host in self.guardados() or host in self.preaprobados()
 
     def conceder(self, host, alcance):
         host = normalizar_host(host)
