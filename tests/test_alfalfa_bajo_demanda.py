@@ -208,6 +208,60 @@ def test_real_network_is_asked_before_enabling_and_keeps_write_restrictions(sess
     assert not target.exists()
 
 
+@real
+def test_real_connection_without_network_asks_for_network_not_to_leave_the_sandbox(session):
+    # El modelo olvidó `needs_network`: el sandbox corta la conexión y se ofrece la tarjeta de red,
+    # que repite la orden con red y dentro del sandbox, en vez de «repetir sin sandbox».
+    rt, root, call, spawned = session
+    server = listener()
+    connect = PY + ['import socket,sys; socket.create_connection(("127.0.0.1", int(sys.argv[1])), 5); '
+                    'print("cone" + "ctado")', str(server.getsockname()[1])]
+    try:
+        recorder = Recorder(red='yes')
+        result = call(recorder, argv=connect)
+    finally:
+        server.close()
+    assert result['exit_code'] == 0 and 'conectado' in result['output'], result['output']
+    [request] = recorder.calls
+    assert request['motivo'] == 'red' and request['red'] is True and 'sin_sandbox' not in request
+    assert request['reintento_de'] == result['reintento_de'] == result['intento_previo']['intento']
+    first, second = commands(spawned)
+    assert first[0] == second[0] == SANDBOX_EXEC
+    assert '(allow network-outbound)' not in first[2] and '(allow network-outbound)' in second[2]
+    assert result['sandbox'] == 'seatbelt' and result['red'] is True
+    recorded = [op for op in rt.state['operations'] if op.get('intento') == result['reintento_de']]
+    assert recorded and recorded[0].get('red_cortada') is True
+
+
+@real
+def test_real_denied_network_retry_launches_nothing_more(session):
+    rt, root, call, spawned = session
+    argv = PY + ['import urllib.request; urllib.request.urlopen("http://127.0.0.1:9/")']
+    recorder = Recorder()
+    result = call(recorder, argv=argv)
+    assert result['exit_code'] != 0 and result['reintento'].startswith('rechazado')
+    assert [c['motivo'] for c in recorder.calls] == ['red']
+    assert len(commands(spawned)) == 1
+
+
+@pytest.mark.parametrize('salida, red', [
+    ('{"error": "No se pudo conectar con http://127.0.0.1:8247/service: [Errno 1] Operation not permitted."}',
+     True),
+    ('curl: (6) Could not resolve host: example.com', True),
+    ("curl: (7) Failed to connect to 127.0.0.1 port 8247 after 0 ms: Couldn't connect to server", True),
+    ('urllib.error.URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>', True),
+    ('  socket.create_connection(("127.0.0.1", 80))\nPermissionError: [Errno 1] Operation not permitted', True),
+    ('npm error code ENOTFOUND', True),
+    ('PermissionError: [Errno 1] Operation not permitted: \'/etc/x\'', False),
+    ('touch: /etc/x: Operation not permitted', False),
+    ('1 failed', False),
+])
+def test_network_cut_is_told_apart_from_other_sandbox_denials(salida, red):
+    from alfalfa.permisos.denegacion import parece_red_cortada
+    assert parece_red_cortada(1, salida) is red
+    assert parece_red_cortada(0, salida) is False
+
+
 # ---------------------------------------------------------------- peligroso
 
 @real
