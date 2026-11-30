@@ -492,6 +492,40 @@ def partir(texto: str, lang: bool = False) -> list[tuple]:
     return trozos
 
 
+def primera_valla(texto: str, lang: bool = False) -> dict | None:
+    """La primera valla del perfil que abriría `partir`, con cualquier marca y también a media línea, si su línea ya
+    llegó entera: `inicio` (dónde empieza la valla; lo de delante en su línea es texto), `cuerpo` (dónde empieza el
+    bloque), `marca` y los atributos. Sirve para la respuesta a trozos, que tiene que saber dónde acaba el texto."""
+    en_codigo, pos = False, 0
+    for linea in texto.splitlines(keepends=True):
+        if not linea.endswith('\n'):
+            break
+        abre, inicio = _APERTURA.match(linea), pos
+        if not abre and not en_codigo:
+            media = _APERTURA_A_MEDIA_LINEA.search(linea)
+            if media and linea[:media.start()].strip() and '`' not in linea[:media.start()]:
+                abre, inicio = media, pos + media.start()
+        if abre and (lang or not abre.group('lang')):
+            attrs: dict[str, Any] = dict(a.split('=', 1) for a in abre.group('attrs').split())
+            if abre.group('lang'):
+                attrs['lang'] = True
+            return {'inicio': inicio, 'cuerpo': pos + len(linea), 'marca': abre.group('marca'), 'attrs': attrs}
+        if _OTRA_VALLA.match(linea):
+            en_codigo = not en_codigo
+        pos += len(linea)
+    return None
+
+
+def fin_del_bloque(cuerpo: str, marca: str) -> int | None:
+    """Dónde empieza, en el cuerpo de un bloque, la línea entera que lo cierra con `marca` (como en `partir`)."""
+    pos = 0
+    for linea in cuerpo.splitlines(keepends=True):
+        if linea.endswith('\n') and _cierra(linea, marca):
+            return pos
+        pos += len(linea)
+    return None
+
+
 @dataclass
 class Vista:
     rev: int = 0

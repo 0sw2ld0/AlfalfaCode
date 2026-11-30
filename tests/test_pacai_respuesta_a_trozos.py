@@ -120,22 +120,31 @@ def test_una_valla_con_json_espera_a_la_respuesta_final():
 
 @pytest.mark.parametrize('marca,pegada', [('~~~', False), (':::', False), ('***', False),
                                            ('~~~', True), ('***', True), ('```', True)])
-def test_una_valla_con_otra_marca_espera_a_la_respuesta_final_sin_salir_como_texto(marca, pegada):
-    # Las vallas que `partir` acepta además de ``` al principio de la línea (otra marca, o detrás de una frase) no se
-    # pintan a trozos, pero tampoco salen como texto: el final no repite lo que ya salió y el chat se quedaría con las
-    # líneas de la pantalla escritas.
+def test_una_valla_con_otra_marca_o_detras_de_una_frase_tambien_sale_a_trozos(marca, pegada):
+    # Las vallas que `partir` acepta además de ``` al principio de la línea (otra marca, o detrás de una frase) se
+    # pintan a trozos igual, y sus líneas nunca salen como texto: el final no repite lo que ya salió y el chat se
+    # quedaría con la pantalla escrita.
     frase = FRASE.rstrip('\n') + ' ' if pegada else FRASE
     cierre = '```' if marca in ('***', '```') else marca
     respuesta = frase + f'{marca}pacai-ui-lang view=locales\n' + PANTALLA + f'\n{cierre}\nAvísame si reservo.'
     t = traductor()
     trozos = a_trozos(t, respuesta)
     assert textos(trozos) == frase
-    assert pantallas(trozos) == []
+    parches = pantallas(trozos, 'patch')
+    assert {n['id'] for p in parches for n in p['nodes']} == {'root', 'titulo', 'local_1', 'reservar_1', 'local_2',
+                                                              'reservar_2'}
     fin = final(t, respuesta)
     assert 'pacai-ui' not in textos(trozos) + textos(fin) and 'root Stack' not in textos(trozos) + textos(fin)
     assert textos(fin).strip() == 'Avísame si reservo.'
     foto = pantallas(fin, 'replace')[-1]                                # la foto del cierre
-    assert foto['view'] == 'locales' and len(foto['nodes']) == 6
+    assert foto['view'] == 'locales' and len(foto['nodes']) == 6 and foto['rev'] > max(p['rev'] for p in parches)
+
+
+def test_una_marca_suelta_en_el_texto_no_corta_lo_que_sale():
+    t = traductor()
+    respuesta = 'Esto es ***muy*** importante.\n\n***\n\nNada que dibujar: ~~~ y ::: también son texto.'
+    trozos = a_trozos(t, respuesta, paso=5)
+    assert textos(trozos) + textos(final(t, respuesta)) == respuesta
 
 
 def test_pacai_ui_lang_sin_valla_no_se_pinta_a_trozos():

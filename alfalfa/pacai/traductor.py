@@ -19,7 +19,7 @@ from typing import Any, Callable
 from .jcs import digest
 from .nombres import TIPOS, en_ingles, peticion_del_navegador, razon
 from .sobre import MAX_BYTES, Emisor, ahora, bytes_de_linea, codificar, en_segundos, prefijo_que_cabe
-from .ui import ESQUEMA_UI, Catalogo, Vista, Vistas, partir, tiene_valla
+from .ui import ESQUEMA_UI, Catalogo, Vista, Vistas, fin_del_bloque, partir, primera_valla, tiene_valla
 
 __all__ = ['Traductor', 'archivos_del_diff', 'CADUCIDAD_APROBACION', 'NAVEGADOR']
 
@@ -478,18 +478,13 @@ class Traductor:
     # -- la respuesta a trozos (perfil ui) ------------------------------------
     # Mientras el modelo escribe, el motor pasa aquí el texto que lleva (`parcial`, ya sin secretos). Sale en el
     # mismo mensaje que cerrará la respuesta final: el texto de antes de la pantalla como `message_delta` de texto y
-    # la primera valla de PACAI UI Lang, nodo a nodo, como `patch` de su vista (el `Flujo` publica cada línea
+    # la primera valla de PACAI UI Lang (con cualquier marca, como en `partir`), nodo a nodo, como `patch` de su
+    # vista (el `Flujo` publica cada línea
     # entera y, provisional, la que aún llega). Lo demás (otras vallas, el JSON, los cambios de una vista que ya
     # existe, el texto de después) espera a la respuesta final, que manda la foto (`replace`) de cada vista con una
     # revisión mayor. Si la respuesta se descarta (reintento, corte por longitud, error), `cerrar_parcial` cierra
     # el mensaje y deshace lo pintado.
-    VALLA_LANG = re.compile(r'^```(pacai-ui-lang|pacai-ui)[ \t]*([^\n]*)\n', re.MULTILINE)
-    CIERRE = re.compile(r'^```[ \t]*$', re.MULTILINE)
-    # Cualquier valla del perfil que acepta `partir`: ```, ~~~, ::: o ***, al principio de la línea o detrás de una
-    # frase. Si la primera no es una ``` al principio de la línea, la pantalla espera a la respuesta final, pero su
-    # texto tampoco sale: el final no repite lo que ya salió y el chat se quedaría con la pantalla escrita.
-    OTRA_VALLA = re.compile(r'(?:```|~~~|:::|\*\*\*)pacai-ui')
-    # El final de una línea a medias que puede ser el principio de una valla (`, ~, :, *).
+    # El final de una línea a medias que puede ser una valla o su cierre (```, ~~~, :::, *** o su principio).
     PUEDE_SER_VALLA = re.compile(r'(?:```|~~~|:::|\*\*\*)|[`~:*]+$')
 
     def parcial(self, texto: str | None) -> list[dict]:
@@ -518,21 +513,14 @@ class Traductor:
             salida.append(inicio)
         if p.get('apagado'):
             return salida
-        valla = self.VALLA_LANG.search(texto)
-        otra = self.OTRA_VALLA.search(texto)
-        if otra and (valla is None or otra.start() < valla.start()):
-            # La ``` de siempre al principio de la línea sólo espera a que llegue su salto de línea; otra marca, o
-            # una valla a media línea, espera a la respuesta final.
-            if not (texto.startswith('```', otra.start()) and (otra.start() == 0 or texto[otra.start() - 1] == '\n')):
-                p['fin_ui'] = True
-            valla, antes = None, texto[:otra.start()]
-        else:
-            antes = texto[:valla.start()] if valla else texto
-        if not valla and not otra:
-            # Una línea a medias que puede ser una valla (empieza por `, o lleva o acaba en una marca): se espera
-            # a que llegue entera.
+        # La primera valla del perfil, con cualquier marca (```, ~~~, ::: o ***) y también detrás de una frase, como
+        # en `partir`: el texto sale sólo hasta ella. Si su línea aún no llegó entera, una línea a medias que puede
+        # serlo espera: lo que sale ya no se puede retirar y el chat se quedaría con la pantalla escrita.
+        valla = primera_valla(texto, lang=self.vistas.catalogo.lang)
+        antes = texto[:valla['inicio']] if valla else texto
+        if not valla:
             ultima = antes.rfind('\n') + 1
-            if antes[ultima:].lstrip().startswith('`') or self.PUEDE_SER_VALLA.search(antes[ultima:]):
+            if self.PUEDE_SER_VALLA.search(antes[ultima:]):
                 antes = antes[:ultima]
         if len(antes) > len(p['enviado']) and antes.startswith(p['enviado']):
             nuevo = antes[len(p['enviado']):]
@@ -541,21 +529,25 @@ class Traductor:
                 p['enviado'] = antes
         if valla is None or p['fin_ui']:
             return salida
+        cuerpo = texto[valla['cuerpo']:]
         if p['flujo'] is None:
-            atributos = dict(a.split('=', 1) for a in valla.group(2).split() if '=' in a)
+            atributos = valla['attrs']
             nombre = atributos.get('view') or ''
-            cuerpo = texto[valla.end():]
             primera_ui = cuerpo.lstrip().split('\n', 1)[0]
             if not nombre or not self.vistas.catalogo.lang or primera_ui.startswith('{') \
-                    or (valla.group(1) == 'pacai-ui' and primera_ui and not self.vistas.es_lang([primera_ui])):
+                    or not atributos.get('lang') and primera_ui and not self.vistas.es_lang([primera_ui]):
                 p['fin_ui'] = True                       # JSON o algo que no es UI Lang: espera al final
                 return salida
             from .ui_lang import Flujo
             p['flujo'], p['vista'], p['placement'] = Flujo(self.vistas.catalogo), nombre, atributos.get('placement')
-        cuerpo = texto[valla.end():]
-        cierre = self.CIERRE.search(cuerpo)
-        if cierre:
-            cuerpo, p['fin_ui'] = cuerpo[:cierre.start()], True
+        cierre = fin_del_bloque(cuerpo, valla['marca'])
+        if cierre is not None:
+            cuerpo, p['fin_ui'] = cuerpo[:cierre], True
+        else:
+            # Una última línea a medias que puede ser el cierre (``, ~~, *…) no se le da al Flujo todavía.
+            ultima = cuerpo.rfind('\n') + 1
+            if cuerpo[ultima:].lstrip()[:1] in ('`', '~', ':', '*'):
+                cuerpo = cuerpo[:ultima]
         nuevo, p['alimentado'] = cuerpo[p['alimentado']:], len(cuerpo)
         if not nuevo:
             return salida

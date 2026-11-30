@@ -1122,7 +1122,7 @@ unos 5–6 s sin nada. Ahora, con el perfil `ui`, la respuesta del turno se pide
 Medido con un modelo falso que escribe unos 12 caracteres cada 60 ms (una pantalla de tres restaurantes de ~1 KB): la
 frase sale a los ~1,8 s y las tarjetas van apareciendo una a una hasta los ~8 s, en vez de todo a la vez al final.
 
-### 10.6 La valla con asteriscos (30 de noviembre de 2026)
+### 10.6 La valla con asteriscos, y todas las vallas a trozos (30 de noviembre de 2026)
 
 Sale de repasar los briefs que Luna pierde con UI Lang y gana con OpenUI. Un brief llegó así:
 
@@ -1137,12 +1137,18 @@ root Stack direction=vertical gap=medium > …
    `***pacai-ui-lang`). El bloque se cierra con `***` o con ```` ``` ```` solos en su línea.
    - Un `***` suelto (línea horizontal) o en una frase (negrita con cursiva) sigue siendo texto, y una respuesta en
      UI Lang sin valla que lo lleve dentro de un texto se sigue leyendo como bloque.
-8. **A trozos (§10.5), las vallas que no son ```` ``` ```` al principio de la línea esperan a la respuesta final sin
-   salir como texto.** Antes, un bloque abierto con `~~~` o `:::`, o una ```` ``` ```` detrás de una frase, salía
-   línea a línea como texto mientras llegaba, y el final, que no repite lo que ya salió, dejaba la pantalla escrita
-   en el chat además de dibujada. Ahora `Traductor.parcial` manda el texto hasta la primera valla del perfil, con
-   cualquier marca, y la pantalla llega con la respuesta final. Una línea a medias que lleva o acaba en una marca
-   (`` ` ``, `~`, `:`, `*`) espera a llegar entera.
+8. **A trozos (§10.5), cualquier valla del perfil se pinta mientras llega**, con las mismas reglas que `partir`:
+   ```` ``` ````, `~~~`, `:::` o `***`, al principio de la línea o detrás de una frase (`ui.primera_valla` y
+   `ui.fin_del_bloque`). Antes sólo ```` ``` ```` al principio de la línea: con otra marca, o a media línea, el bloque
+   salía línea a línea como texto, y el final, que no repite lo que ya salió, dejaba la pantalla escrita en el chat
+   además de dibujada.
+   - El texto sale sólo hasta la valla. Una línea a medias que lleva o acaba en una marca (`` ` ``, `~`, `:`, `*`)
+     espera a llegar entera, y la última línea a medias de un bloque que puede ser su cierre no se le da al `Flujo`.
+   - En las 2624 respuestas guardadas de UI Lang y del JSON, `primera_valla` encuentra la misma valla que `partir`.
+     Pasadas a trozos de 7 caracteres, las 1449 altas de UI Lang dan el mismo final que sin trozos, 1300 se pintan a
+     trozos y ninguna deja la valla en el texto (las 5 que la nombran son prosa del modelo, igual sin trozos).
+   - Lo que usan los modelos en esas respuestas: ```` ``` ```` al principio de la línea en el 98,3 %, a media línea
+     en el 0,8 % (20), sin valla en el 0,9 % (23) y `***` una vez. `~~~` y `:::` no han salido nunca.
 
 **Medida, sin gastar:** las mismas 1868 respuestas guardadas de UI Lang, vueltas a validar.
 
