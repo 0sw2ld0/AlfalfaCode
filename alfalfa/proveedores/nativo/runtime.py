@@ -400,6 +400,12 @@ def _tokens_de_documentos(mensaje):
     return total
 
 
+
+async def _nada():
+    """Un iterador asíncrono vacío: la respuesta a trozos ya se leyó entera."""
+    return
+    yield b''
+
 class Redirigido(Exception):
     """El usuario pidió que el modelo lea ya su mensaje («Redirigir»)."""
 
@@ -1020,10 +1026,13 @@ class NativeRuntime:
                 raise error from cause
             raise error
 
-    async def request(self, client, endpoint, payload, session_deadline=None):
+    async def request(self, client, endpoint, payload, session_deadline=None, al_texto=None):
         """Envía una solicitud de inferencia: antes, el presupuesto en dólares. Es el único sitio por
         el que sale cada petición al modelo (turno, compactación, visión, recuperación por longitud),
-        así que el tope se respeta en todas."""
+        así que el tope se respeta en todas.
+
+        `al_texto`: si la respuesta llega a trozos (NDJSON, con `stream: true`), se le pasa el texto que lleva
+        con cada trozo, y None si ese texto se descarta (un reintento)."""
         from ...contenido_externo import preparar
         equipo = getattr(self.manager, 'equipo', None)
         if equipo:
@@ -1036,12 +1045,13 @@ class NativeRuntime:
         payload = preparar(self, payload)
         clave = self._reservar_presupuesto(endpoint, payload)
         try:
-            return await self._request(client, endpoint, payload, session_deadline=session_deadline)
+            return await self._request(client, endpoint, payload, session_deadline=session_deadline,
+                                       al_texto=al_texto)
         finally:
             if clave is not None:
                 self._presupuesto().liberar(clave)
 
-    async def _request(self, client, endpoint, payload, session_deadline=None):
+    async def _request(self, client, endpoint, payload, session_deadline=None, al_texto=None):
         """Envía una solicitud de inferencia con reintentos acotados y cancelables.
 
         El plazo absoluto usa el mismo reloj monótono que `_retry_clock`. Cada
@@ -1091,9 +1101,21 @@ class NativeRuntime:
                 async with asyncio.timeout(remaining):
                     async with inference_stream(self.manager, self.task, client, endpoint, payload,
                                                 aliases) as response:
+                        trozos = response.status_code < 400 and 'ndjson' in response.headers.get('content-type', '')
+                        if trozos:
+                            # A trozos (Ollama y Alfalfa Cloud con `stream: true`): se junta como si hubiera llegado
+                            # entera y, mientras, el texto va a `al_texto`.
+                            value = await self._leer_trozos(response, al_texto, attempt)
+                            if not value.get('error'):
+                                self.task.pop('runtime_provider_error', None)
+                                return value
+                            error_text = self._texto_de_error(value)
+                            clas = classify_ollama_error(response.status_code, error_text)
+                            if al_texto is not None:
+                                al_texto(None)
                         # Bound provider responses before parsing; raw thinking is never persisted.
                         raw = bytearray()
-                        async for chunk in response.aiter_bytes():
+                        async for chunk in (_nada() if trozos else response.aiter_bytes()):
                             raw.extend(chunk)
                             if len(raw) > 4*1024*1024:
                                 raise self._provider_failure(
@@ -1102,7 +1124,9 @@ class NativeRuntime:
                                      'action': 'respuesta demasiado grande (más de 4 MB); reduce la '
                                                'solicitud o elige otro modelo; no se reintenta.'},
                                     intentos=attempt)
-                        if response.status_code >= 400:
+                        if trozos:
+                            pass                                 # ya clasificado arriba
+                        elif response.status_code >= 400:
                             error_text = self._provider_error_text(raw)
                             clas = classify_ollama_error(response.status_code, error_text)
                         else:
@@ -1139,6 +1163,8 @@ class NativeRuntime:
                 raise self._provider_failure(clas, error_text, intentos=attempt)
             except (httpx.TimeoutException, httpx.NetworkError, httpx.ProtocolError,
                     asyncio.TimeoutError) as exc:
+                if al_texto is not None:
+                    al_texto(None)                               # lo que llegó a trozos de este intento no vale
                 if isinstance(exc, httpx.TimeoutException):
                     causa = 'timeout'
                 elif isinstance(exc, asyncio.TimeoutError):
@@ -1167,6 +1193,52 @@ class NativeRuntime:
                         'action': _ACCIONES[causa]}
                 await self._retry_or_raise(clas, _texto_de_fallo(exc), attempt,
                                            session_deadline, cause=exc)
+
+    async def _leer_trozos(self, response, al_texto, attempt):
+        """Una respuesta NDJSON de `/api/chat` juntada en una sola, como la que llega entera: el texto y el
+        razonamiento seguidos, las llamadas a herramientas de cualquier trozo y, del último (`done`), el resto
+        (motivo, tokens, cuotas). Un trozo `{"error": …}` se devuelve tal cual; si se corta sin `done`, también es
+        un error. El tope de 4 MB se mide sobre lo juntado, no sobre los sobres de cada trozo."""
+        texto, pensamiento, llamadas, total = [], [], [], 0
+        async for linea in response.aiter_lines():
+            if not linea.strip():
+                continue
+            try:
+                valor = json.loads(linea)
+            except ValueError:
+                valor = None
+            if not isinstance(valor, dict):
+                raise self._provider_failure(
+                    {'kind': DESCONOCIDO, 'cause': 'invalid_response', 'retry': False,
+                     'status_code': response.status_code,
+                     'action': 'un trozo de la respuesta no es JSON válido; no se reintenta automáticamente.'},
+                    intentos=attempt)
+            if valor.get('error'):
+                return valor
+            mensaje = valor.get('message') if isinstance(valor.get('message'), dict) else {}
+            if isinstance(mensaje.get('content'), str) and mensaje['content']:
+                texto.append(mensaje['content'])
+                total += len(mensaje['content'])
+                if al_texto is not None:
+                    al_texto(''.join(texto))
+            if isinstance(mensaje.get('thinking'), str) and mensaje['thinking']:
+                pensamiento.append(mensaje['thinking'])
+                total += len(mensaje['thinking'])
+            if isinstance(mensaje.get('tool_calls'), list):
+                llamadas += mensaje['tool_calls']
+            if total > 4*1024*1024:
+                raise self._provider_failure(
+                    {'kind': DEFINITIVO, 'cause': 'response_too_large', 'retry': False, 'status_code': None,
+                     'action': 'respuesta demasiado grande (más de 4 MB); reduce la solicitud o elige otro '
+                               'modelo; no se reintenta.'}, intentos=attempt)
+            if valor.get('done'):
+                final = dict(mensaje, role=mensaje.get('role') or 'assistant', content=''.join(texto))
+                if pensamiento:
+                    final['thinking'] = ''.join(pensamiento)
+                if llamadas:
+                    final['tool_calls'] = llamadas
+                return dict(valor, message=final)
+        return {'error': 'La respuesta a trozos se cortó antes de terminar.'}
 
     def context(self):
         messages = self._context_messages()
@@ -3181,17 +3253,31 @@ class NativeRuntime:
                 if self.task.get('conversation_only'):
                     self._conversation_response_cap(payload)
                     self.save()
+                # Un cliente que pinta pantallas (`--pacai` con el perfil ui) ve la respuesta mientras llega: se pide a
+                # trozos y el texto va al transporte. Si el proveedor no trocea, llega entera, como siempre.
+                al_texto = None
+                if not self.task.get('conversation_only') and getattr(self.manager, 'respuesta_parcial', None):
+                    al_texto = self.manager.respuesta_parcial(self.task)
+                if al_texto is not None:
+                    payload['stream'] = True
+
+                def descartar_parcial():
+                    if al_texto is not None:
+                        self.manager.cerrar_parcial(self.task)
                 try:
                     response = await self._redirigible(self.request(client, '/api/chat', payload,
-                                                                    session_deadline=session_deadline))
+                                                                    session_deadline=session_deadline,
+                                                                    al_texto=al_texto))
                 except Redirigido:
                     # «Redirigir» de la app, como steer de Codex: la respuesta en curso se
                     # descarta y el modelo vuelve a empezar con el mensaje nuevo ya dentro.
+                    descartar_parcial()
                     self._charge_interrupted_conversation_call()
                     self.save()
                     self.manager.event(self.task, 'system', 'Redirigido: el modelo vuelve a empezar con tu mensaje.')
                     continue
                 except BaseException:
+                    descartar_parcial()
                     self._charge_interrupted_conversation_call()
                     self.save()
                     raise
@@ -3202,6 +3288,7 @@ class NativeRuntime:
                 if cortada(response):
                     # Discard the entire partial response, including text, thinking
                     # and tool calls. Only the last complete journal is model context.
+                    descartar_parcial()
                     self.state["length_recovery"] = {"step": step + 1, "status": "pending"}
                     self.state["messages"].append({"role": "user", "content": (
                         "Tu respuesta se cortó por el límite de salida y fue descartada por completo. "
@@ -3277,6 +3364,7 @@ class NativeRuntime:
                     if self.state.get('empty_nudges', 0) >= 2:
                         raise ValueError('El modelo terminó sin respuesta ni herramientas.')
                     self.state['empty_nudges'] = self.state.get('empty_nudges', 0) + 1
+                    descartar_parcial()
                     self.state['messages'].append({'role': 'user', 'content': (
                         'Tu última respuesta llegó vacía. Continúa: usa una herramienta para el siguiente '
                         'paso o, si ya terminaste, entrega el resumen final.')})
@@ -3286,6 +3374,7 @@ class NativeRuntime:
                     # Una síntesis anticipada no entra en el historial: se avisa y se pide el turno
                     # siguiente. Tras MAX_DESCARTES_LLUVIA, la próxima respuesta se acepta como síntesis.
                     self.state['lluvia_descartes'] = self.state.get('lluvia_descartes', 0) + 1
+                    descartar_parcial()
                     self.manager.event(self.task, 'system', (
                         'Lluvia de ideas · El moderador quiso cerrar antes de que hablaran todos; se le pide '
                         'que invite al siguiente participante.' if sin_primer_turno > 0 else
@@ -3317,6 +3406,9 @@ class NativeRuntime:
                 self.save()
                 if clean['content']:
                     self.manager.event(self.task, 'agent', clean['content'])
+                # La respuesta final ya cerró el mensaje a trozos; si no lo hizo (sin texto, o la misma respuesta de
+                # antes, que no se repite), se deshace.
+                descartar_parcial()
                 bloqueantes = self.evidence.bloqueantes() if not calls else {}
                 if not calls and bloqueantes and not self.state.get('unresolved_nudged') \
                         and not self.task.get('conversation_only'):

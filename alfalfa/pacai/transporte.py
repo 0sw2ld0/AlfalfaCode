@@ -225,6 +225,24 @@ class TransportePacai(Transport):
         self._guardar_vistas()
         self._olvidar_resueltas()
 
+    # -- la respuesta a trozos (perfil ui) -------------------------------------
+    def pinta_parciales(self) -> bool:
+        """Si el cliente ve pantallas: entonces el motor pide la respuesta a trozos y la pasa aquí mientras llega."""
+        return (self.t is not None and self.t.vistas is not None and self.empezado and not self.cerrado
+                and not getattr(self, 'salida_rota', False))
+
+    def parcial(self, texto: str | None) -> None:
+        """El texto que lleva escrito el modelo, ya sin secretos (None: se descarta). En cierre no sale nada."""
+        if not self.pinta_parciales() or self._cerrando is not None:
+            return
+        self._enviar_todo(self.t.parcial(texto))
+
+    def cerrar_parcial(self) -> None:
+        """La respuesta a trozos no tendrá final (se descartó o era una respuesta repetida): se cierra y se deshace."""
+        if self.t is not None and not self.cerrado and not getattr(self, 'salida_rota', False):
+            self._enviar_todo(self.t.cerrar_parcial())
+            self._guardar_vistas()
+
     # -- perfil ui: las pantallas se guardan con la sesión -----------------
     def _abrir_vistas(self, ident: Any) -> None:
         """Al saber qué sesión es: recupera sus pantallas, para que al reanudarla sigan su revisión. Si la sesión

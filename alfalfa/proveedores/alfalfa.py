@@ -377,6 +377,38 @@ def _cuotas(valor):
     return salida
 
 
+class _TrozosConCuota(httpx.AsyncByteStream):
+    """Las líneas NDJSON de una respuesta a trozos del servicio, tal como llegan, salvo la última (`done`): de ella
+    se recoge la cuota y se pasan los tokens de caché a los campos del motor (`_con_cache`)."""
+
+    def __init__(self, respuesta, transporte):
+        self.respuesta = respuesta
+        self.transporte = transporte
+
+    async def __aiter__(self):
+        pendiente = b''
+        async for trozo in self.respuesta.aiter_bytes():
+            pendiente += trozo
+            while b'\n' in pendiente:
+                linea, pendiente = pendiente.split(b'\n', 1)
+                yield self._linea(linea) + b'\n'
+        if pendiente.strip():
+            yield self._linea(pendiente)
+
+    def _linea(self, linea):
+        try:
+            valor = json.loads(linea)
+        except ValueError:
+            return linea
+        if not isinstance(valor, dict) or not valor.get('done'):
+            return linea
+        self.transporte._anotar_cuotas(_cuotas(valor))
+        return json.dumps(valor, ensure_ascii=False).encode() if _con_cache(valor) else linea
+
+    async def aclose(self):
+        await self.respuesta.aclose()
+
+
 class Transporte(httpx.AsyncBaseTransport):
     """Firma cada petición, pasa el esfuerzo de la sesión y recoge la cuota de cada respuesta."""
 
@@ -407,6 +439,13 @@ class Transporte(httpx.AsyncBaseTransport):
         respuesta = await self.interno.handle_async_request(firmada)
         if ruta != '/api/chat':
             return respuesta
+        if respuesta.status_code < 400 and 'ndjson' in respuesta.headers.get('content-type', ''):
+            # A trozos (`stream: true`): cada línea sigue según llega y sólo la última (`done`) se toca, para
+            # recoger la cuota y pasar los tokens de caché, como con la respuesta entera.
+            encabezados = [(k, v) for k, v in respuesta.headers.items()
+                           if k.lower() not in ('content-length', 'content-encoding')]
+            return httpx.Response(respuesta.status_code, headers=encabezados, stream=_TrozosConCuota(respuesta, self),
+                                  extensions=respuesta.extensions)
         contenido = await respuesta.aread()
         await respuesta.aclose()
         try:
@@ -420,12 +459,15 @@ class Transporte(httpx.AsyncBaseTransport):
             # El cuerpo ya no es el que llegó: ni su longitud ni su compresión valen.
             encabezados = [(k, v) for k, v in respuesta.headers.items()
                            if k.lower() not in ('content-length', 'content-encoding')]
+        self._anotar_cuotas(cuotas)
+        return httpx.Response(respuesta.status_code, headers=encabezados, content=contenido,
+                              extensions=respuesta.extensions)
+
+    def _anotar_cuotas(self, cuotas):
         if cuotas is not None:
             self.tarea['alfalfa_cuotas'] = cuotas
             if self.al_cambiar_cuota:
                 self.al_cambiar_cuota(cuotas)
-        return httpx.Response(respuesta.status_code, headers=encabezados, content=contenido,
-                              extensions=respuesta.extensions)
 
     async def aclose(self):
         await self.interno.aclose()
