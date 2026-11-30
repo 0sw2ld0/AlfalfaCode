@@ -257,6 +257,25 @@ def bienvenida(args, entrada=None, salida=None):
     return hecho.get('modelo') or modelo_por_defecto()
 
 
+RESERVA_PARCIAL = 48
+
+
+def corte_seguro(texto, secretos, reserva=RESERVA_PARCIAL):
+    """Hasta dónde se puede enseñar `texto` (ya sin los secretos enteros) mientras sigue llegando: antes del final
+    que coincide con el principio de algún secreto, y nunca los últimos `reserva` caracteres. Así un secreto que
+    llega partido entre dos trozos no sale a medias, aunque mida miles de caracteres."""
+    corte = max(0, len(texto) - reserva)
+    for secreto in secretos:
+        desde = max(0, len(texto) - len(secreto) + 1)
+        i = texto.find(secreto[0], desde)
+        while i != -1 and i < corte:
+            if secreto.startswith(texto[i:]):
+                corte = i
+                break
+            i = texto.find(secreto[0], i + 1)
+    return corte
+
+
 def home_dir(home=None):
     return Path(home or os.environ.get('ALFALFA_HOME') or Path.home() / '.alfalfa').expanduser().absolute()
 
@@ -620,6 +639,33 @@ class TerminalManager:
                                 **({'herramienta': herramienta} if herramienta else {}))
         else:
             print('AlfalfaCode · ' + role + ': ' + text, flush=True)
+
+    def respuesta_parcial(self, task):
+        """Para el transporte que pinta la respuesta mientras llega (`--pacai` con pantallas): una función que recibe
+        el texto que lleva el modelo, le quita los secretos y lo pasa al transporte, guardándose el final que podría
+        ser el principio de un secreto (y siempre `RESERVA_PARCIAL` caracteres, por los que sólo conoce el MCP).
+        None si el transporte no lo pinta."""
+        transporte = self.transport
+        if not transporte or not getattr(transporte, 'pinta_parciales', None) or not transporte.pinta_parciales():
+            return None
+        from . import proveedores
+        secretos = [x for x in set(getattr(transporte, 'secretos', ())) | set(proveedores.secretos())
+                    if isinstance(x, str) and x]
+
+        def al_texto(acumulado):
+            if acumulado is None:
+                transporte.parcial(None)
+                return
+            texto = transporte.clean(acumulado)
+            if getattr(self, 'mcp', None) is not None:
+                texto = self.mcp.limpiar(texto)
+            transporte.parcial(texto[:corte_seguro(texto, secretos)])
+        return al_texto
+
+    def cerrar_parcial(self, task):
+        """La respuesta que llegaba a trozos no se enseña (se descartó, o era la misma de antes): se deshace."""
+        if self.transport and getattr(self.transport, 'cerrar_parcial', None):
+            self.transport.cerrar_parcial()
 
     def tool_event(self, task, text, datos):
         """Evento de una herramienta con su descripción (`herramienta`)."""

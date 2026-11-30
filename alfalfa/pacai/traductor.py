@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import re
 from dataclasses import dataclass
 from datetime import datetime
@@ -18,7 +19,7 @@ from typing import Any, Callable
 from .jcs import digest
 from .nombres import TIPOS, en_ingles, peticion_del_navegador, razon
 from .sobre import MAX_BYTES, Emisor, ahora, bytes_de_linea, codificar, en_segundos, prefijo_que_cabe
-from .ui import ESQUEMA_UI, Catalogo, Vistas, partir, tiene_valla
+from .ui import ESQUEMA_UI, Catalogo, Vista, Vistas, partir, tiene_valla
 
 __all__ = ['Traductor', 'archivos_del_diff', 'CADUCIDAD_APROBACION', 'NAVEGADOR']
 
@@ -218,6 +219,9 @@ class Traductor:
         self.max_bytes = max_bytes
         # Perfil `ui`: el catálogo del cliente y sus pantallas (None si no se negoció).
         self.vistas = Vistas(ui) if ui is not None and 'ui' in perfiles else None
+        # La respuesta del modelo mientras llega a trozos (`parcial`): su mensaje, el texto ya enviado, la valla que
+        # se va pintando con su `Flujo` y la última revisión de cada vista que se pintó así.
+        self._parcial: dict | None = None
         self.perfiles, self.extensiones = set(perfiles), set(extensiones)
         self.herramientas_cliente = set(herramientas_cliente)
         self.caducidad = caducidad
@@ -353,7 +357,7 @@ class Traductor:
         if self.raiz is None:
             return []
         raiz = self.raiz
-        salida: list[dict] = []
+        salida: list[dict] = self.cerrar_parcial()
         for run_id, ej in list(self.ejecuciones.items()):
             if ej.activa and ej.agente is not None:      # de las hojas a la raíz (§4.6, §4.9)
                 salida += self._terminar(run_id, 'interrupted')
@@ -415,14 +419,38 @@ class Traductor:
         if not self._abierta(run_id):
             # En cierre no empieza un mensaje nuevo (§4.2): lo que diga el motor va como aviso de la extensión.
             return self._aviso(aviso, {'run_id': run_id, 'role': rol, 'text': texto})
-        inicio = self._msg('message_start', {'run_id': run_id, 'role': rol,
-                                             **self._alfalfa({k: v for k, v in (extra or {}).items() if v})})
-        salida = [inicio]
+        parcial = self._parcial if self._parcial and self._parcial['run_id'] == run_id and rol == 'assistant' \
+            and 'message_id' in self._parcial else None
+        self._parcial = None
+        if parcial is None:
+            inicio = self._msg('message_start', {'run_id': run_id, 'role': rol,
+                                                 **self._alfalfa({k: v for k, v in (extra or {}).items() if v})})
+            salida = [inicio]
+        else:
+            # La respuesta llegó a trozos (`parcial`): el mismo mensaje sigue, sin repetir el texto que ya salió, y
+            # las vistas que se pintaron a trozos cierran con una revisión mayor que la de sus `patch`.
+            inicio = {'id': parcial['message_id']}
+            salida = []
+            for nombre, rev in parcial['revs'].items():
+                vista = self.vistas.vistas.setdefault(nombre, Vista()) if self.vistas is not None else None
+                if vista is not None:
+                    vista.rev = max(vista.rev, rev)
+        # El texto que ya salió a trozos (el de antes de la pantalla) no se repite: se descuenta de los trozos de
+        # texto en orden. Si el final no empieza igual (no debería), sólo se omite lo que coincide.
+        enviado = parcial['enviado'] if parcial else ''
+        omitir = len(os.path.commonprefix([texto, enviado]))
+
+        def sin_lo_enviado(trozo: str) -> str:
+            nonlocal omitir
+            quitar = min(omitir, len(trozo))
+            omitir -= quitar
+            return trozo[quitar:]
         # PACAI UI Lang sin valla (la respuesta entera son líneas del formato): se lee como un solo bloque.
         sin_valla = self.vistas.sin_valla(texto) if self.vistas is not None and not tiene_valla(texto) else None
         if self.vistas is None or (not tiene_valla(texto) and sin_valla is None):
-            return salida + self._deltas(inicio['id'], texto) + [self._msg('message_end',
-                                                                           {'message_id': inicio['id']})]
+            resto = sin_lo_enviado(texto)
+            return salida + (self._deltas(inicio['id'], resto) if resto else []) + [
+                self._msg('message_end', {'message_id': inicio['id']})]
         # Perfil `ui`: el texto sale como texto; cada bloque ```pacai-ui, como un `patch` de su vista; al cerrar,
         # la foto (`replace`) de cada vista que tocó el mensaje.
         tocadas: list[str] = []
@@ -430,7 +458,8 @@ class Traductor:
                   else partir(texto, lang=self.vistas.catalogo.lang))
         for trozo in trozos:
             if trozo[0] == 'text':
-                salida += self._deltas(inicio['id'], trozo[1]) if trozo[1].strip() else []
+                resto = sin_lo_enviado(trozo[1])
+                salida += self._deltas(inicio['id'], resto) if resto.strip() else []
                 continue
             data, errores = self.vistas.aplicar(trozo[1], trozo[2])
             if errores:
@@ -445,6 +474,102 @@ class Traductor:
         fotos = [{'type': 'structured', 'schema': ESQUEMA_UI, 'data': self.vistas.foto(v)} for v in tocadas]
         salida.append(self._msg('message_end', {'message_id': inicio['id'], **({'blocks': fotos} if fotos else {})}))
         return salida
+
+    # -- la respuesta a trozos (perfil ui) ------------------------------------
+    # Mientras el modelo escribe, el motor pasa aquí el texto que lleva (`parcial`, ya sin secretos). Sale en el
+    # mismo mensaje que cerrará la respuesta final: el texto de antes de la pantalla como `message_delta` de texto y
+    # la primera valla de PACAI UI Lang, nodo a nodo, como `patch` de su vista (el `Flujo` publica cada línea
+    # entera y, provisional, la que aún llega). Lo demás (otras vallas, el JSON, los cambios de una vista que ya
+    # existe, el texto de después) espera a la respuesta final, que manda la foto (`replace`) de cada vista con una
+    # revisión mayor. Si la respuesta se descarta (reintento, corte por longitud, error), `cerrar_parcial` cierra
+    # el mensaje y deshace lo pintado.
+    VALLA_LANG = re.compile(r'^```(pacai-ui-lang|pacai-ui)[ \t]*([^\n]*)\n', re.MULTILINE)
+    CIERRE = re.compile(r'^```[ \t]*$', re.MULTILINE)
+
+    def parcial(self, texto: str | None) -> list[dict]:
+        """El texto que lleva escrito el modelo (None: se descarta lo que había). Devuelve lo que hay que enviar."""
+        if texto is None:
+            return self.cerrar_parcial()
+        run_id = self.raiz
+        if self.vistas is None or not self._abierta(run_id):
+            return []
+        p = self._parcial
+        if p is not None and p['run_id'] != run_id:
+            return []
+        salida: list[dict] = []
+        if p is None:
+            # Una respuesta que es entera PACAI UI Lang sin valla no se puede saber hasta el final: si la primera
+            # línea lo parece, esta respuesta no se pinta a trozos.
+            primera, hay_linea, _ = texto.partition('\n')
+            if not hay_linea:
+                return []
+            if self.vistas.es_lang([primera.strip()]) and not primera.lstrip().startswith('```'):
+                self._parcial = {'run_id': run_id, 'apagado': True}
+                return []
+            inicio = self._msg('message_start', {'run_id': run_id, 'role': 'assistant'})
+            p = self._parcial = {'run_id': run_id, 'message_id': inicio['id'], 'enviado': '', 'revs': {},
+                                 'flujo': None, 'vista': None, 'alimentado': 0, 'fin_ui': False, 'apagado': False}
+            salida.append(inicio)
+        if p.get('apagado'):
+            return salida
+        valla = self.VALLA_LANG.search(texto)
+        antes = texto[:valla.start()] if valla else texto
+        if not valla:
+            # Una línea a medias que empieza por ` puede ser la valla: se espera a que llegue entera.
+            ultima = antes.rfind('\n') + 1
+            if antes[ultima:].lstrip().startswith('`'):
+                antes = antes[:ultima]
+        if len(antes) > len(p['enviado']) and antes.startswith(p['enviado']):
+            nuevo = antes[len(p['enviado']):]
+            if nuevo.strip() or p['enviado']:
+                salida += self._deltas(p['message_id'], nuevo)
+                p['enviado'] = antes
+        if valla is None or p['fin_ui']:
+            return salida
+        if p['flujo'] is None:
+            atributos = dict(a.split('=', 1) for a in valla.group(2).split() if '=' in a)
+            nombre = atributos.get('view') or ''
+            cuerpo = texto[valla.end():]
+            primera_ui = cuerpo.lstrip().split('\n', 1)[0]
+            if not nombre or not self.vistas.catalogo.lang or primera_ui.startswith('{') \
+                    or (valla.group(1) == 'pacai-ui' and primera_ui and not self.vistas.es_lang([primera_ui])):
+                p['fin_ui'] = True                       # JSON o algo que no es UI Lang: espera al final
+                return salida
+            from .ui_lang import Flujo
+            p['flujo'], p['vista'], p['placement'] = Flujo(self.vistas.catalogo), nombre, atributos.get('placement')
+        cuerpo = texto[valla.end():]
+        cierre = self.CIERRE.search(cuerpo)
+        if cierre:
+            cuerpo, p['fin_ui'] = cuerpo[:cierre.start()], True
+        nuevo, p['alimentado'] = cuerpo[p['alimentado']:], len(cuerpo)
+        if not nuevo:
+            return salida
+        nombre = p['vista']
+        for nodos in p['flujo'].alimentar(nuevo):
+            if not nodos:
+                continue
+            rev = max(p['revs'].get(nombre, 0), self.vistas.rev(nombre) or 0) + 1
+            p['revs'][nombre] = rev
+            data: dict[str, Any] = {'view': nombre, 'op': 'patch', 'rev': rev, 'nodes': nodos}
+            if p.get('placement'):
+                data['placement'] = p['placement']
+            salida.append(self._msg('message_delta', {'message_id': p['message_id'], 'blocks': [
+                {'type': 'structured', 'schema': ESQUEMA_UI, 'data': data}]}))
+        return salida
+
+    def cerrar_parcial(self) -> list[dict]:
+        """Descarta la respuesta a trozos que no llegó a su final: cierra su mensaje y deja cada vista que se pintó
+        como estaba (una vista nueva queda vacía), con una revisión mayor."""
+        p, self._parcial = self._parcial, None
+        if not p or p.get('apagado') or 'message_id' not in p:
+            return []
+        fotos = []
+        for nombre, rev in p['revs'].items():
+            vista = self.vistas.vistas.setdefault(nombre, Vista())
+            vista.rev = max(vista.rev, rev)
+            fotos.append({'type': 'structured', 'schema': ESQUEMA_UI, 'data': self.vistas.foto(nombre)})
+        salida = [self._msg('message_end', {'message_id': p['message_id'], **({'blocks': fotos} if fotos else {})})]
+        return salida + self._ext('partial_discarded', {'run_id': p['run_id'], 'message_id': p['message_id']})
 
     def _deltas(self, message_id: str, texto: str) -> list[dict]:
         """El texto en `message_delta` que caben en `max_bytes` cada uno (un carácter, como poco)."""

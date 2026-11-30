@@ -602,7 +602,7 @@ ejemplo). Con los modelos que no se han medido, la validez puede ser algo menor 
   garantía; la clasificación de `docs/pacai/ui-lang.md` §6 da lo que sí se midió.
 - Una sesión de verdad en la app de Mac con Luna o Haiku: la medida es por tarea, sin herramientas ni historial.
 - Cambiar de modelo a mitad de sesión con pantallas en el historial.
-- El streaming por trozos sigue sin servirse (el servicio no trocea).
+- El streaming por trozos sigue sin servirse (el servicio no trocea). *(Ya no: desde la 10.5 sale a trozos, con el cambio de Alfalfa Cloud.)*
 - Datos: `muestra-haiku-lang3-valla.jsonl` y `muestra-haiku-lang3-raiz.jsonl`, en las notas de la sesión.
 
 ### 10.2 PACAI UI Lang frente a OpenUI Lang 1.0 y el JSON (26 de noviembre de 2026)
@@ -767,7 +767,7 @@ En los briefs, todos los formatos fallan sobre todo en referencias (huérfanos, 
 - Su SDK y su renderizador reales: el lector es nuestro, aunque sigue su especificación y sus códigos de error.
 - Su temperatura de 0,7: aquí se usó la de nuestro criterio, 0.
 - El streaming de verdad: el servicio no trocea, así que el tiempo hasta la primera pantalla es una estimación y los
-  cortes se calculan sobre respuestas guardadas.
+  cortes se calculan sobre respuestas guardadas. *(Ya no: desde la 10.5 sale a trozos, con el cambio de Alfalfa Cloud.)*
 - Conversaciones con historial y el prompt real del motor: aquí cada tarea va sola.
 - La caché de prompt, que el servicio no informa. Con ella la entrada pesaría menos en los tres formatos y las
   diferencias de coste se acortarían.
@@ -796,7 +796,7 @@ Estas reglas lo resuelven sin cambiar el resto del formato ni el prompt:
 de §10.2), vueltas a validar con el motor nuevo.
 
 - Sólo cambia UI Lang.
-- Las reglas 1 a 3 cambian la validez. La 4 no, porque las respuestas ya están enteras y el servicio no trocea.
+- Las reglas 1 a 3 cambian la validez. La 4 no, porque las respuestas ya están enteras y el servicio no trocea. *(Ya no: desde la 10.5 sale a trozos, con el cambio de Alfalfa Cloud.)*
 
 | Modelo | Válidas 1.er intento antes | Ahora | IC95 % Wilson ahora | Exactas antes → ahora | Coste por exacta |
 |---|---|---|---|---|---:|
@@ -821,7 +821,7 @@ de §10.2), vueltas a validar con el motor nuevo.
 
 **Lo que no se ha probado:**
 
-- El streaming de verdad: el servicio entrega cada respuesta de una vez.
+- El streaming de verdad: el servicio entrega cada respuesta de una vez. *(Ya no: desde la 10.5 sale a trozos, con el cambio de Alfalfa Cloud.)*
 - Una sesión real en la app.
 - Una tanda nueva con los modelos: la validez es la de las respuestas ya guardadas, que se escribieron con el prompt
   de siempre.
@@ -1095,3 +1095,29 @@ de §10.2 y las de la clasificación de 15 modelos del benchmark (1868 respuesta
 - **Ninguna pantalla que ya valía cambia:** las 1868 dan los mismos nodos `pacai.ui/1`.
 - **Las demás pantallas con estos dos fallos** (Haiku y otros modelos) ahora pasan la sintaxis, pero fallan en un
   error real del catálogo, casi siempre un enum. Es el diagnóstico correcto para la corrección.
+
+### 10.5 La pantalla a trozos, mientras el modelo escribe (29 de noviembre de 2026)
+
+Hasta aquí el modelo escribía la pantalla entera y AlfalfaCode la mandaba al final: con una pantalla de un listado,
+unos 5–6 s sin nada. Ahora, con el perfil `ui`, la respuesta del turno se pide a trozos y se pinta según llega:
+
+- **Pedirla a trozos.** Sólo en la petición principal del turno y con un cliente que pinta pantallas
+  (`TerminalManager.respuesta_parcial`), el runtime manda `stream: true`. Si llega NDJSON (Ollama, o Alfalfa Cloud
+  desde su versión con `/api/chat` a trozos), `NativeRuntime._leer_trozos` la junta como si hubiera llegado entera y,
+  con cada trozo, pasa el texto que lleva. Si el proveedor no trocea, llega entera, como antes.
+- **Sin secretos a medias.** Antes de salir, el texto pasa por `clean` y `mcp.limpiar`, y se guarda el final que
+  podría ser el principio de un secreto (`corte_seguro`, y siempre 48 caracteres): un secreto partido entre dos
+  trozos no sale, aunque mida miles de caracteres.
+- **Al cliente.** `Traductor.parcial` abre el mensaje y manda el texto de antes de la pantalla como `message_delta` de
+  texto y la primera valla de PACAI UI Lang nodo a nodo (`Flujo.alimentar`), como `patch` de su vista con la revisión
+  siempre creciendo. Lo demás espera a la respuesta final: otras vallas, el JSON, una respuesta entera en UI Lang sin
+  valla y el texto de después. La respuesta final cierra **el mismo mensaje**, sin repetir el texto que ya salió, con
+  la foto (`replace`) de cada vista en una revisión mayor: lo que queda es siempre la pantalla exacta.
+- **Si se descarta** (reintento, corte por longitud, «Redirigir», un error, una respuesta vacía o repetida, una síntesis
+  anticipada de la lluvia de ideas o el cierre del turno), `cerrar_parcial` cierra el mensaje y deja cada vista como
+  estaba (una nueva, vacía), con una revisión mayor, y avisa con `alfalfa.partial_discarded`.
+- **Clientes.** La web de `docs/demos/pacai-ui` pinta cada `patch` al llegar. La app de Mac todavía junta los
+  `message_delta` y pinta en el `message_end`: sigue viendo la pantalla entera al final.
+
+Medido con un modelo falso que escribe unos 12 caracteres cada 60 ms (una pantalla de tres restaurantes de ~1 KB): la
+frase sale a los ~1,8 s y las tarjetas van apareciendo una a una hasta los ~8 s, en vez de todo a la vez al final.
