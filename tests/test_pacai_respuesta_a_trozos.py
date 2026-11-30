@@ -6,6 +6,7 @@ import json
 from types import SimpleNamespace
 
 import httpx
+import pytest
 
 from alfalfa.pacai import ui_lang
 from alfalfa.pacai.sobre import Emisor
@@ -115,6 +116,26 @@ def test_una_valla_con_json_espera_a_la_respuesta_final():
     respuesta = FRASE + '```pacai-ui view=locales\n{"id":"root","component":"Stack","children":[]}\n```\n'
     assert pantallas(a_trozos(t, respuesta)) == []
     assert pantallas(final(t, respuesta), 'replace')
+
+
+@pytest.mark.parametrize('marca,pegada', [('~~~', False), (':::', False), ('***', False),
+                                           ('~~~', True), ('***', True), ('```', True)])
+def test_una_valla_con_otra_marca_espera_a_la_respuesta_final_sin_salir_como_texto(marca, pegada):
+    # Las vallas que `partir` acepta además de ``` al principio de la línea (otra marca, o detrás de una frase) no se
+    # pintan a trozos, pero tampoco salen como texto: el final no repite lo que ya salió y el chat se quedaría con las
+    # líneas de la pantalla escritas.
+    frase = FRASE.rstrip('\n') + ' ' if pegada else FRASE
+    cierre = '```' if marca in ('***', '```') else marca
+    respuesta = frase + f'{marca}pacai-ui-lang view=locales\n' + PANTALLA + f'\n{cierre}\nAvísame si reservo.'
+    t = traductor()
+    trozos = a_trozos(t, respuesta)
+    assert textos(trozos) == frase
+    assert pantallas(trozos) == []
+    fin = final(t, respuesta)
+    assert 'pacai-ui' not in textos(trozos) + textos(fin) and 'root Stack' not in textos(trozos) + textos(fin)
+    assert textos(fin).strip() == 'Avísame si reservo.'
+    foto = pantallas(fin, 'replace')[-1]                                # la foto del cierre
+    assert foto['view'] == 'locales' and len(foto['nodes']) == 6
 
 
 def test_pacai_ui_lang_sin_valla_no_se_pinta_a_trozos():

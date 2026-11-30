@@ -207,9 +207,10 @@ https://claude.ai/artifact/XgVaYRPDWiFdHZzNQLAbBV
 - **Coste:** tokens de entrada y salida por el precio del modelo. No se cuenta la caché de prompt, que el servicio no
   informa.
 - **Datos:** todas las respuestas están en [`docs/pacai/datos/`](datos/) y las tablas en
-  [`datos/formatos-ui/`](datos/formatos-ui/). Las cifras de aquí son esas respuestas **revalidadas con el motor
-  0.99.55** (con las reglas de [§10.3 de perfil-ui](perfil-ui.md#103-reglas-para-perder-menos-pantallas-26-de-noviembre-de-2026)).
-  Las tandas son del 26-11-2026 y costaron 1,83 US$.
+  [`datos/formatos-ui/`](datos/formatos-ui/). Las cifras de aquí son esas respuestas **revalidadas con el motor del
+  30-11-2026** (con las reglas de §10.3, §10.4 y §10.6 de
+  [perfil-ui](perfil-ui.md#103-reglas-para-perder-menos-pantallas-26-de-noviembre-de-2026)). Las tandas son del
+  26-11-2026 y costaron 1,83 US$.
 
 ### 6.2 Validez en las 52 tareas
 
@@ -232,10 +233,11 @@ Por modelo (UI Lang, intervalo de confianza del 95 % de Wilson):
 | Claude Haiku 5.5 | 205/208 (98,6 %) | 95,8–99,5 % | 118 | 1,14 s | 0,29 $/1000 |
 | DeepSeek v4.1 Flash | 52/52 (100 %) | 93,1–100 % | 84 | 0,98 s | 0,56 $/1000 |
 | GPT-6.2 Sol | 52/52 (100 %) | 93,1–100 % | 65 | 1,96 s | 3,49 $/1000 |
-| GLM 5.3 Flash | 49/52 (94,2 %) | 84,4–98,0 % | 72 | 1,37 s | 0,27 $/1000 |
+| GLM 5.3 Flash | 50/52 (96,2 %) | 87,0–98,9 % | 72 | 1,37 s | 0,26 $/1000 |
 
 Lo que queda sin valer con Luna y Haiku son 4 pantallas: 3 de Haiku, que crea un panel y no lo cuelga de `root`
-(también es un error en el benchmark de OpenUI), y 1 de Luna, que escribe `***` en vez de la valla.
+(también es un error en el benchmark de OpenUI), y 1 de Luna, una respuesta rota: abre con `***` y un carácter
+Unicode suelto, y cierra en la misma línea del nodo.
 
 ### 6.3 Validez por complejidad (briefs de OpenUI)
 
@@ -243,17 +245,18 @@ Luna y Haiku juntos, 2 repeticiones. Las bandas son las del benchmark de OpenUI,
 
 | Banda | Requisitos | PACAI UI Lang | OpenUI Lang 1.0 | PACAI JSON con ejemplos |
 |---|---|---|---|---|
-| b1 | 2–3 | 37/40 (92,5 %) | **38/40 (95,0 %)** | 37/40 (92,5 %) |
-| b2 | 4–6 | 37/40 (92,5 %) | 35/40 (87,5 %) | **39/40 (97,5 %)** |
+| b1 | 2–3 | **38/40 (95,0 %)** | **38/40 (95,0 %)** | 37/40 (92,5 %) |
+| b2 | 4–6 | 38/40 (95,0 %) | 35/40 (87,5 %) | **39/40 (97,5 %)** |
 | b3 | 7–9 | 30/40 (75,0 %) | 31/40 (77,5 %) | **32/40 (80,0 %)** |
-| b4 | 11–13 | **23/32 (71,9 %)** | 19/30 (63,3 %) | 17/32 (53,1 %) |
-| b5 | 16–18 | 17/32 (53,1 %) | **21/32 (65,6 %)** | **21/32 (65,6 %)** |
-| **Total** | | 144/184 (78,3 %) | 144/182 (79,1 %) | **146/184 (79,3 %)** |
-| Coste por válida | | **0,74 $/1000** | 0,93 $/1000 | 1,21 $/1000 |
+| b4 | 11–13 | **24/32 (75,0 %)** | 19/30 (63,3 %) | 17/32 (53,1 %) |
+| b5 | 16–18 | 19/32 (59,4 %) | **21/32 (65,6 %)** | **21/32 (65,6 %)** |
+| **Total** | | **149/184 (81,0 %)** | 144/182 (79,1 %) | 146/184 (79,3 %) |
+| Coste por válida | | **0,71 $/1000** | 0,93 $/1000 | 1,21 $/1000 |
 
-- Los tres formatos empatan en validez (78–79 %) y bajan con la complejidad. UI Lang es el más barato por
-  pantalla válida: un 20 % menos que OpenUI y un 39 % menos que el JSON.
-- Depende del modelo: con Luna, OpenUI llega al 94,4 % (UI Lang 79,3 %); con Haiku, UI Lang saca 77,2 % y
+- Los tres formatos quedan en el 79–81 % y bajan con la complejidad. UI Lang va algo por delante, pero con 184
+  pantallas la diferencia no es significativa. Es el más barato por pantalla válida: un 23 % menos que OpenUI y un
+  41 % menos que el JSON.
+- Depende del modelo: con Luna, OpenUI llega al 94,4 % (UI Lang 84,8 %); con Haiku, UI Lang saca 77,2 % y
   OpenUI 64,1 %.
 - Con 16–18 requisitos, OpenUI publica un 90,6 % con sus modelos, su catálogo de 70 componentes y temperatura 0,7.
   No es comparable con estas cifras.
@@ -276,7 +279,7 @@ visibles.
 
 | Formato (Luna y Haiku, 46 briefs) | Dibujadas al primer intento | En blanco o con excepción | Tras la corrección |
 |---|---|---|---|
-| PACAI UI Lang | 144/184 (78,3 %) | 0 | 180/184 (97,8 %) |
+| PACAI UI Lang | 149/184 (81,0 %) | 0 | 183/184 (99,5 %) |
 | OpenUI Lang 1.0 | **182/182 (100 %)** | 0 | 182/182 |
 | PACAI JSON con ejemplos | 146/184 (79,3 %) | 0 | 183/184 (99,5 %) |
 
@@ -284,7 +287,7 @@ visibles.
   rompe el renderizador, y todos sus nodos llegan al DOM. El validador del motor y el renderizador están de acuerdo.
 - OpenUI se dibuja al 100 % porque su renderizador tolera errores: dibuja lo que entiende aunque falten
   componentes. Es su «99,9 % que se dibuja» frente a su 96,9 % de validez. PACAI elige no enseñar una pantalla a
-  medias y pedir la corrección. Tras ella, UI Lang se dibuja en el 100 % de las tareas y el 97,8 % de los briefs.
+  medias y pedir la corrección. Tras ella, UI Lang se dibuja en el 100 % de las tareas y el 99,5 % de los briefs.
 
 ### 6.5 Clasificación de modelos
 
@@ -302,16 +305,16 @@ traen las respuestas de §6.2 y §6.3.
 | Gemini 3.8 Flash, esfuerzo bajo (Google, `agy`) | 100 % | 51/51 | 44/44 | ~6,15 $/1000 | 24,7 s | ✓ |
 | GPT-6.2 Sol (OpenAI, Alfalfa) | 100 % | 52/52 | 46/46 | 6,28 $/1000 | 6,0 s | |
 | Gemini 4 Argon, esfuerzo bajo (Google, `agy`) | 100 % | 50/50 | 45/45 | ~9,53 $/1000 | 35,9 s | |
-| Gemma 4 31B (Google, Ollama Cloud) | 90,2 % | 52/52 | 37/46 | ~0,32 $/1000 | 2,4 s | ✓ |
+| GPT-6 Luna (OpenAI, Alfalfa) | 92,2 % | 207/208 | 78/92 | 0,31 $/1000 | 2,4 s | ✓ |
+| Gemma 4 31B (Google, Ollama Cloud) | 90,2 % | 52/52 | 37/46 | ~0,32 $/1000 | 2,4 s | |
 | Kimi K3.1 Pro (Moonshot, Ollama Cloud) | 90,2 % | 52/52 | 37/46 | ~8,64 $/1000 | 4,9 s | |
-| GPT-6 Luna (OpenAI, Alfalfa) | 89,4 % | 207/208 | 73/92 | 0,31 $/1000 | 2,4 s | ✓ |
 | DeepSeek v4.1 Flash (DeepSeek, Alfalfa) | 89,1 % | 52/52 | 36/46 | 0,97 $/1000 | 3,0 s | |
 | Claude Haiku 5.5 (Anthropic, Alfalfa) | 87,9 % | 205/208 | 71/92 | 0,50 $/1000 | 2,4 s | |
 | Beam 1.0 (Ollama Cloud) | 84,8 % | 52/52 | 32/46 | sin precio | 6,7 s | |
 | GLM 5.3 (Z.ai, Ollama Cloud) | 84,8 % | 52/52 | 32/46 | ~3,69 $/1000 | 3,1 s | |
 | MiMo V2.6 Flash (Xiaomi, Ollama Cloud) | 82,9 % | 50/52 | 32/46 | ~0,31 $/1000 | 3,2 s | ✓ |
 | MiMo V2.6 Pro (Xiaomi, Ollama Cloud) | 80,6 % | 51/52 | 29/46 | ~1,09 $/1000 | 3,4 s | |
-| GLM 5.3 Flash (Z.ai, Alfalfa) | 73,2 % | 49/52 | 24/46 | 0,39 $/1000 | 3,8 s | |
+| GLM 5.3 Flash (Z.ai, Alfalfa) | 74,2 % | 50/52 | 24/46 | 0,39 $/1000 | 3,8 s | |
 | MiniMax M3.1 Flash (MiniMax, Ollama Cloud) | 66,3 % | 52/52 | 15/46 | ~0,65 $/1000 | 5,9 s | |
 | Gemma 4 E4B, en este Mac (Google, Ollama local) | 30,8 % | 32/52 | 0/46 | 0 | 21,3 s | ✓ |
 
@@ -323,8 +326,10 @@ traen las respuestas de §6.2 y §6.3.
   OpenUI son los que separan.
 - **Sólo Gemini 3.8 Flash, Gemini 4 Argon y GPT-6.2 Sol sacan válidos todos los briefs,** también en la banda de
   16–18 requisitos. Cuestan unas 20 veces más por tarea que Luna.
-- **En la zona barata, a unos 0,31 $/1000 por tarea,** Gemma 4 31B (90,2 %), GPT-6 Luna (89,4 %) y MiMo V2.6
-  Flash (82,9 %) están en la frontera.
+- **En la zona barata, a unos 0,31 $/1000 por tarea,** GPT-6 Luna (92,2 %) y MiMo V2.6 Flash (82,9 %) están en
+  la frontera.
+  - Gemma 4 31B (90,2 %) se queda justo fuera: cuesta lo mismo que Luna y valida algo menos. Con 1 repetición, la
+    diferencia no es significativa.
   - Gemma 4 31B y Kimi K3.1 Pro empatan en validez, pero Kimi cuesta 27 veces más.
   - Gemma 4 31B es la candidata más clara para estudiar si se enciende UI Lang en más modelos. Antes habría que
     medirla con más repeticiones.
@@ -382,7 +387,7 @@ traen las respuestas de §6.2 y §6.3.
 | 46 briefs · Haiku · primer contenido | 1,73 s | **1,58 s** | 3,54 s |
 | 52 tareas · Luna · criterio de OpenUI | 0,77 s (antes 0,85) | **0,49 s** | 1,50 s |
 | 52 tareas · Haiku · criterio de OpenUI | 1,27 s (antes 1,53) | **0,94 s** | 2,19 s |
-| 46 briefs · Luna · criterio de OpenUI | **1,05 s** (antes 1,40) | 1,10 s | 1,89 s |
+| 46 briefs · Luna · criterio de OpenUI | **1,06 s** (antes 1,40) | 1,10 s | 1,89 s |
 | 46 briefs · Haiku · criterio de OpenUI | 1,73 s (antes 2,12) | **1,58 s** | 3,47 s |
 
 «Antes» es la estimación de §10.2 de perfil-ui, cuando UI Lang sólo publicaba líneas enteras.
@@ -402,10 +407,12 @@ traen las respuestas de §6.2 y §6.3.
 - **En nuestras tareas, UI Lang hace lo pedido más veces y cuesta menos.** Saca 410 exactas, frente a 407 de
   OpenUI y 400 del JSON. Cuesta un 23 % menos que OpenUI y un 37 % menos que el JSON por pantalla exacta. En
   validez a la primera, OpenUI gana por 3 pantallas de 416.
-- **En los briefs de OpenUI, empate en validez** (78–79 %) y UI Lang es el más barato por pantalla válida.
+- **En los briefs de OpenUI, empate en validez** (UI Lang 81,0 %, OpenUI 79,1 %, JSON 79,3 %; la diferencia no es
+  significativa) y UI Lang es el más barato por pantalla válida.
 - **Todo lo que valida se dibuja.** El renderizador no encontró pantallas en blanco ni excepciones en 3377
   respuestas de 15 modelos.
-- **Dónde gana OpenUI:** en tolerancia, porque dibuja aunque haya errores, y en los briefs largos con Luna. En el
+- **Dónde gana OpenUI:** en tolerancia, porque dibuja aunque haya errores, y en los briefs largos con Luna (94,4 %
+  frente a 84,8 %). En el
   streaming va por delante por poco: el primer contenido se ve 0,01–0,15 s antes, y casi todo es la valla más corta.
 
 ## 7. Cómo repetirlo
@@ -413,11 +420,11 @@ traen las respuestas de §6.2 y §6.3.
 Sin gastar, con las respuestas guardadas:
 
 ```bash
-python scripts/comparar_formatos_ui.py informe --revalidar docs/pacai/datos/formatos-ui-tareas.jsonl docs/pacai/datos/formatos-ui-briefs-openui.jsonl docs/pacai/datos/formatos-ui-otros-modelos.jsonl --csv docs/pacai/datos/formatos-ui
+python scripts/comparar_formatos_ui.py informe --revalidar docs/pacai/datos/formatos-ui-tareas.jsonl docs/pacai/datos/formatos-ui-briefs-openui.jsonl docs/pacai/datos/formatos-ui-otros-modelos.jsonl docs/pacai/datos/clasificacion-*.jsonl --csv docs/pacai/datos/formatos-ui
 ```
 
 ```bash
-python scripts/renderizar_ui.py docs/pacai/datos/formatos-ui-tareas.jsonl docs/pacai/datos/formatos-ui-briefs-openui.jsonl docs/pacai/datos/formatos-ui-otros-modelos.jsonl --csv docs/pacai/datos/formatos-ui
+python scripts/renderizar_ui.py docs/pacai/datos/formatos-ui-tareas.jsonl docs/pacai/datos/formatos-ui-briefs-openui.jsonl docs/pacai/datos/formatos-ui-otros-modelos.jsonl docs/pacai/datos/clasificacion-*.jsonl --csv docs/pacai/datos/formatos-ui
 ```
 
 `renderizar_ui.py` necesita Google Chrome (`--chrome RUTA` o la variable `CHROME` si no está en `/Applications`).

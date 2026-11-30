@@ -485,6 +485,12 @@ class Traductor:
     # el mensaje y deshace lo pintado.
     VALLA_LANG = re.compile(r'^```(pacai-ui-lang|pacai-ui)[ \t]*([^\n]*)\n', re.MULTILINE)
     CIERRE = re.compile(r'^```[ \t]*$', re.MULTILINE)
+    # Cualquier valla del perfil que acepta `partir`: ```, ~~~, ::: o ***, al principio de la línea o detrás de una
+    # frase. Si la primera no es una ``` al principio de la línea, la pantalla espera a la respuesta final, pero su
+    # texto tampoco sale: el final no repite lo que ya salió y el chat se quedaría con la pantalla escrita.
+    OTRA_VALLA = re.compile(r'(?:```|~~~|:::|\*\*\*)pacai-ui')
+    # El final de una línea a medias que puede ser el principio de una valla (`, ~, :, *).
+    PUEDE_SER_VALLA = re.compile(r'(?:```|~~~|:::|\*\*\*)|[`~:*]+$')
 
     def parcial(self, texto: str | None) -> list[dict]:
         """El texto que lleva escrito el modelo (None: se descarta lo que había). Devuelve lo que hay que enviar."""
@@ -513,11 +519,20 @@ class Traductor:
         if p.get('apagado'):
             return salida
         valla = self.VALLA_LANG.search(texto)
-        antes = texto[:valla.start()] if valla else texto
-        if not valla:
-            # Una línea a medias que empieza por ` puede ser la valla: se espera a que llegue entera.
+        otra = self.OTRA_VALLA.search(texto)
+        if otra and (valla is None or otra.start() < valla.start()):
+            # La ``` de siempre al principio de la línea sólo espera a que llegue su salto de línea; otra marca, o
+            # una valla a media línea, espera a la respuesta final.
+            if not (texto.startswith('```', otra.start()) and (otra.start() == 0 or texto[otra.start() - 1] == '\n')):
+                p['fin_ui'] = True
+            valla, antes = None, texto[:otra.start()]
+        else:
+            antes = texto[:valla.start()] if valla else texto
+        if not valla and not otra:
+            # Una línea a medias que puede ser una valla (empieza por `, o lleva o acaba en una marca): se espera
+            # a que llegue entera.
             ultima = antes.rfind('\n') + 1
-            if antes[ultima:].lstrip().startswith('`'):
+            if antes[ultima:].lstrip().startswith('`') or self.PUEDE_SER_VALLA.search(antes[ultima:]):
                 antes = antes[:ultima]
         if len(antes) > len(p['enviado']) and antes.startswith(p['enviado']):
             nuevo = antes[len(p['enviado']):]

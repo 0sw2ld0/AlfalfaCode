@@ -59,11 +59,11 @@ gpt-6-luna,PACAI JSON con ejemplos,b2,19,20,95.0
 gpt-6-luna,PACAI JSON con ejemplos,b3,17,20,85.0
 gpt-6-luna,PACAI JSON con ejemplos,b4,8,16,50.0
 gpt-6-luna,PACAI JSON con ejemplos,b5,9,16,56.2
-gpt-6-luna,PACAI UI Lang,b1,17,20,85.0
-gpt-6-luna,PACAI UI Lang,b2,18,20,90.0
+gpt-6-luna,PACAI UI Lang,b1,18,20,90.0
+gpt-6-luna,PACAI UI Lang,b2,19,20,95.0
 gpt-6-luna,PACAI UI Lang,b3,16,20,80.0
-gpt-6-luna,PACAI UI Lang,b4,13,16,81.2
-gpt-6-luna,PACAI UI Lang,b5,9,16,56.2
+gpt-6-luna,PACAI UI Lang,b4,14,16,87.5
+gpt-6-luna,PACAI UI Lang,b5,11,16,68.8
 gpt-6-luna,OpenUI Lang 1.0,b1,20,20,100.0
 gpt-6-luna,OpenUI Lang 1.0,b2,20,20,100.0
 gpt-6-luna,OpenUI Lang 1.0,b3,20,20,100.0

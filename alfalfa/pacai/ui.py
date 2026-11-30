@@ -88,9 +88,12 @@ CLAVES_DE_NODO = ('id', 'component', 'props', 'children', 'events')
 _NOMBRE = re.compile(r'^[a-z][a-z0-9_]*$')
 _ID_ROOT = re.compile(r'"id"\s*:\s*"root"')     # una línea que quería ser root, aunque no se pueda leer
 # La valla de un bloque: ``` como siempre y, como también hacen los modelos, ~~~ (la otra valla de CommonMark) o
-# ::: (la de las directivas de markdown). Cada bloque se cierra con su misma marca.
-MARCAS = ('```', '~~~', ':::')
-_MARCA = r'(?P<marca>```|~~~|:::)'
+# ::: (la de las directivas de markdown). Cada bloque se cierra con su misma marca. *** es la de un modelo que se
+# equivoca de tecla (`***pacai-ui-lang view=…`, GPT-6 Luna): sólo abre pegada al nombre del perfil, así que la
+# negrita con cursiva y las líneas horizontales siguen siendo texto, y cierra con *** o con ```.
+MARCAS = ('```', '~~~', ':::', '***')
+_MARCAS_DE_CODIGO = MARCAS[:3]                 # las que abren un bloque de código cualquiera (*** no)
+_MARCA = r'(?P<marca>```|~~~|:::|\*\*\*)'
 _APERTURA = re.compile(r'^\s*' + _MARCA + VALLA + r'(?P<lang>-lang)?(?P<attrs>(?:\s+[a-z_]+=\S+)*)\s*$')
 # La misma valla al final de una línea con texto delante («Aquí está:```pacai-ui view=x»): algunos modelos escriben
 # una frase o su razonamiento y abren el bloque sin saltar de línea. Sólo cuenta si tras la valla no queda más que
@@ -118,8 +121,10 @@ def _reapertura(linea: str, lang: bool) -> tuple[dict, str] | None:
 
 def _cierra(linea: str, marca: str) -> bool:
     """La línea que cierra un bloque abierto con `marca`: ``` sola en su línea, como siempre; ~~~ o ::: al principio
-    de la línea, aunque el modelo escriba algo detrás (se descarta)."""
+    de la línea, aunque el modelo escriba algo detrás (se descarta); *** o ``` solas en su línea."""
     texto = linea.strip()
+    if marca == '***':
+        return texto in ('***', '```')
     return texto == marca if marca == '```' else texto.startswith(marca)
 _OTRA_VALLA = re.compile(r'^\s*```')
 
@@ -525,7 +530,7 @@ class Vistas:
         cada línea no vacía es una línea del formato (nodos del catálogo o bajas `-id`). Es un cambio de la última
         vista si alguna línea nombra (o cuelga) uno de sus nodos, aparte de root; si no, y trae root sin bajas, es un
         alta en una vista nueva llamada `pantalla` (o `pantalla_2`…). En otro caso es texto."""
-        if not self.catalogo.lang or any(marca in texto for marca in MARCAS):
+        if not self.catalogo.lang or tiene_valla(texto) or any(marca in texto for marca in _MARCAS_DE_CODIGO):
             return None
         from .ui_lang import ErrorDeLinea, fichas, leer_linea
 

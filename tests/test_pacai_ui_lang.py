@@ -742,6 +742,22 @@ def test_un_bloque_con_valla_de_tildes_o_de_dos_puntos_tambien_vale(marca):
     assert Vistas(catalogo()).sin_valla(f'{marca}pacai-ui-lang view=a\nroot Stack > t') is None
 
 
+@pytest.mark.parametrize('cierre', ['```', '***'])
+def test_un_bloque_abierto_con_asteriscos_vale_y_cierra_con_asteriscos_o_comillas(cierre):
+    # GPT-6 Luna abrió así un brief y lo cerró con ```.
+    texto = f'Aquí está:\n***pacai-ui-lang view=resumen\nroot Stack > t\nt Text "Hola"\n{cierre}\nFin.'
+    trozos = partir(texto, lang=True)
+    assert [t[0] for t in trozos] == ['text', 'ui', 'text']
+    assert trozos[1][1] == {'view': 'resumen', 'lang': True} and trozos[1][2] == ['root Stack > t', 't Text "Hola"']
+
+
+def test_los_asteriscos_sueltos_siguen_siendo_texto():
+    texto = 'Esto es ***muy*** importante.\n\n***\n\nOtra parte.'
+    assert partir(texto, lang=True) == [('text', texto)]
+    # Una respuesta en UI Lang sin valla que lleva *** en un texto se sigue leyendo como bloque.
+    assert Vistas(catalogo()).sin_valla('root Stack > t\nt Text "***Hola***"') is not None
+
+
 # -- una línea con sólo el id (baja sin guion): se tolera sólo si da igual ignorarla que borrar ------------------------
 def test_un_id_suelto_que_da_igual_ignorar_o_borrar_se_ignora():
     cambio, diagnosticos = ui_lang.aplicar_cambio(tablero(), 'c_bajaron\ncifras Grid columns=4 > c_subieron',

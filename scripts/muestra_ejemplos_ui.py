@@ -477,9 +477,10 @@ def mensaje_de_tarea(brazo, tarea) -> str:
 
 
 # -- validación -------------------------------------------------------------------------------------------------
-# Como `ui.partir`: la valla puede ser ```, ~~~ o :::, y el bloque se cierra con su misma marca.
-_VALLA = re.compile(r'^\s*(```|~~~|:::)(pacai-ui-lang|pacai-ui|a2ui)((?:\s+[a-z_]+=\S+)*)\s*$')
-_VALLA_A_MEDIA_LINEA = re.compile(r'(```|~~~|:::)(pacai-ui-lang|pacai-ui|a2ui)((?:\s+[a-z_]+=\S+)*)\s*$')
+# Como `ui.partir`: la valla puede ser ```, ~~~, ::: o ***, y el bloque se cierra con su misma marca (el de *** también
+# con ```).
+_VALLA = re.compile(r'^\s*(```|~~~|:::|\*\*\*)(pacai-ui-lang|pacai-ui|a2ui)((?:\s+[a-z_]+=\S+)*)\s*$')
+_VALLA_A_MEDIA_LINEA = re.compile(r'(```|~~~|:::|\*\*\*)(pacai-ui-lang|pacai-ui|a2ui)((?:\s+[a-z_]+=\S+)*)\s*$')
 
 
 def bloque(texto, media_linea=True):
@@ -507,7 +508,7 @@ def bloque(texto, media_linea=True):
                 break
             attrs, lineas, marca = nuevos | {'valla': reabre.group(2)}, [], reabre.group(1)
             continue
-        if linea.strip().startswith(marca):
+        if (linea.strip() in ('***', '```')) if marca == '***' else linea.strip().startswith(marca):
             break
         if linea.strip():
             lineas.append(linea.strip())

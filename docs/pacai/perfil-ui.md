@@ -1121,3 +1121,38 @@ unos 5–6 s sin nada. Ahora, con el perfil `ui`, la respuesta del turno se pide
 
 Medido con un modelo falso que escribe unos 12 caracteres cada 60 ms (una pantalla de tres restaurantes de ~1 KB): la
 frase sale a los ~1,8 s y las tarjetas van apareciendo una a una hasta los ~8 s, en vez de todo a la vez al final.
+
+### 10.6 La valla con asteriscos (30 de noviembre de 2026)
+
+Sale de repasar los briefs que Luna pierde con UI Lang y gana con OpenUI. Un brief llegó así:
+
+````text
+***pacai-ui-lang view=b5_plant
+root Stack direction=vertical gap=medium > …
+…
+```
+````
+
+7. **`***` vale como valla** junto a ```` ``` ````, `~~~` y `:::`, sólo pegada al nombre del perfil (`***pacai-ui`,
+   `***pacai-ui-lang`). El bloque se cierra con `***` o con ```` ``` ```` solos en su línea.
+   - Un `***` suelto (línea horizontal) o en una frase (negrita con cursiva) sigue siendo texto, y una respuesta en
+     UI Lang sin valla que lo lleve dentro de un texto se sigue leyendo como bloque.
+8. **A trozos (§10.5), las vallas que no son ```` ``` ```` al principio de la línea esperan a la respuesta final sin
+   salir como texto.** Antes, un bloque abierto con `~~~` o `:::`, o una ```` ``` ```` detrás de una frase, salía
+   línea a línea como texto mientras llegaba, y el final, que no repite lo que ya salió, dejaba la pantalla escrita
+   en el chat además de dibujada. Ahora `Traductor.parcial` manda el texto hasta la primera valla del perfil, con
+   cualquier marca, y la pantalla llega con la respuesta final. Una línea a medias que lleva o acaba en una marca
+   (`` ` ``, `~`, `:`, `*`) espera a llegar entera.
+
+**Medida, sin gastar:** las mismas 1868 respuestas guardadas de UI Lang, vueltas a validar.
+
+- **1 pantalla más,** válida y exacta: Luna en los briefs pasa de 77/92 a 78/92 (84,8 %). Con Luna y Haiku juntos,
+  los briefs pasan de 148/184 (80,4 %) a 149/184 (81,0 %).
+- **Ninguna otra respuesta cambia:** las otras 1867 dan los mismos bloques y los mismos nodos `pacai.ui/1`.
+- La pantalla de Luna en las 52 tareas que §10.2 atribuía a `***` no se recupera, y no debe: abre con `***`
+  seguido de un carácter Unicode suelto y cierra en la misma línea del nodo. No es una valla equivocada, es una
+  respuesta rota.
+
+Lo que queda de los briefs de Luna con UI Lang (14 de 92) ya no es sintaxis: hijos que se nombran y no se definen,
+un nodo colgado de dos padres, `Stat` sin consulta o con un `campo` fuera del catálogo, un `Select` sin opciones y
+una respuesta que se niega con un límite de nodos inventado. Son decisiones de diseño, no tolerancias.
