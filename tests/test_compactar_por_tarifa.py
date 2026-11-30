@@ -13,7 +13,7 @@ from unittest.mock import patch
 import pytest
 
 from alfalfa import catalogo
-from alfalfa.compactacion import PREFIJO, PROMPT, limite, tokens_aprox, tokens_cortos
+from alfalfa.compactacion import PREFIJO, PROMPT, RECORDAR, limite, tokens_aprox, tokens_cortos
 from alfalfa.proveedores.nativo import historial
 from alfalfa.proveedores.nativo.runtime import NativeRuntime, _tarifa_valida
 from alfalfa.stdio import CONTINUAR, Transport
@@ -384,7 +384,7 @@ def test_pasar_de_completo_a_ahorro_conserva_el_resumen_anterior(tmp_path, monke
         with patch.object(NativeRuntime, 'request', modelo.request()):
             await rt.compact_now()
     asyncio.run(compactar())
-    resumen = {'role': 'user', 'content': PREFIJO + '\nResumen: falta el paso 3.'}
+    resumen = {'role': 'user', 'content': PREFIJO + '\nResumen: falta el paso 3.\n\n' + RECORDAR}
     # Siguió en contexto completo hasta unos 120K y pasa a Ahorro: el resumen se pide por debajo
     # de los 95K, sin perder el anterior.
     for letra in 'abcdef':

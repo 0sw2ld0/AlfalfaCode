@@ -1646,6 +1646,8 @@ def parser_de_la_orden():
     orden_de_busqueda.argumentos(parser, listing)
     from .sesiones import espacio as orden_de_espacio
     orden_de_espacio.argumentos(parser, listing)
+    from .sesiones import worktrees as orden_de_worktrees
+    orden_de_worktrees.argumentos(listing)
     return parser
 
 
@@ -1721,6 +1723,9 @@ def main(argv=None):
         parser.error('--unused-days, --include-pinned y --yes sólo valen con --free-sessions')
     if orden_de_espacio.pedida(args):
         return orden_de_espacio.orden(args, home_dir())
+    from .sesiones import worktrees as orden_de_worktrees
+    if orden_de_worktrees.pedida(args):
+        return orden_de_worktrees.orden(args, home_dir())
     if args.descartar_no_relevantes and not args.aligerar_sesiones:
         parser.error('--discard-irrelevant sólo vale con --slim-sessions')
     if args.aligerar_sesiones:

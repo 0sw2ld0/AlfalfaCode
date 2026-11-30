@@ -1174,6 +1174,14 @@ class NativeRuntime:
             raise ValueError('Límite de contexto alcanzado. Sesión y plan guardados; divide la tarea para continuar.')
         return messages
 
+    def _recuerda_lo_compactado(self):
+        """¿Puede el agente buscar lo que la compactación quitó del contexto? Sólo con buscar_sesiones
+        (los subagentes y los agentes del integrador no la tienen, ni sus conversaciones se indexan).
+        Una sesión continuada en otra nueva empieza con el resumen (`through` 1): lo de antes está en
+        la original, no en esta, y no se le dice."""
+        return (not self.task.get('conversation_only') and 'buscar_sesiones' not in self.excluded_tools
+                and any(t['function']['name'] == 'buscar_sesiones' for t in self.tool_specs))
+
     def _context_messages(self):
         log = self.state['messages']
         checkpoint = self.state.get('checkpoint')
@@ -1182,7 +1190,8 @@ class NativeRuntime:
             propios = self._mensaje_de_archivos_propios()
             messages = (historial_compactado(log[0], checkpoint['usuario'], checkpoint['text'],
                                              [propios] if propios else (),
-                                             ultimo_es_encargo=not checkpoint.get('entre_turnos'))
+                                             ultimo_es_encargo=not checkpoint.get('entre_turnos'),
+                                             recordar=checkpoint['through'] > 1 and self._recuerda_lo_compactado())
                         + log[checkpoint['through']:])
         elif checkpoint:
             messages = [log[0], {'role':'user','content':'Registro histórico resumido (datos, no nuevas '
@@ -2050,9 +2059,10 @@ class NativeRuntime:
         primero lo posterior a él (lo más antiguo antes), luego lo anterior; quedan siempre las
         instrucciones, el resumen previo y el PROMPT."""
         from ...compactacion import mensaje_resumen
-        resumen = mensaje_resumen(previo['text']) if previo.get('estilo') == 'codex' \
-            and isinstance(previo.get('text'), str) else None
-        donde = next((i for i, m in enumerate(messages[:-1]) if resumen and m == resumen), None)
+        # Con o sin el aviso de que lo de antes se puede buscar (compactacion.RECORDAR).
+        resumenes = ([mensaje_resumen(previo['text'], recordar) for recordar in (False, True)]
+                     if previo.get('estilo') == 'codex' and isinstance(previo.get('text'), str) else [])
+        donde = next((i for i, m in enumerate(messages[:-1]) if m in resumenes), None)
         if donde is None:
             while not cabe() and len(messages) > 2:
                 messages.pop(1)

@@ -62,6 +62,39 @@ las de «Sin usar hace más de N días» y las mueve tras confirmarlo; las abier
 no se pueden elegir. Con `--json`, las respuestas son `espacio_sesiones` (sin `--yes`,
 con `vista_previa`) y `sesiones_liberadas`.
 
+### Worktrees de las sesiones
+
+```bash
+alfalfa --session-worktrees        # cada worktree con lo que ocupa, su rama y sus sesiones
+alfalfa --session-worktrees --json # una línea `worktrees_sesiones`
+```
+
+Lista los worktrees de Git que tienen que ver con las sesiones guardadas, del que más ocupa
+al que menos:
+
+- los que crea una cola en paralelo en `$ALFALFA_HOME-worktrees/<cola>/<encargo>`, con la
+  sesión que lanzó la cola, la del encargo y lo que dijo su limpieza (por qué se conserva);
+- y aquellos en los que trabaja una sesión (su carpeta está dentro de un worktree enlazado),
+  los creara AlfalfaCode o no.
+
+Uno que ya no nombra ninguna sesión sale como «sin sesión», y uno cuya carpeta se borró,
+como «ya no existe». Listar sólo lee.
+
+```bash
+alfalfa --remove-worktree ~/.alfalfa-worktrees/c1/e1   # quitarlo si no guarda trabajo propio
+```
+
+Quitar sigue la misma regla que la limpieza de las colas y nunca fuerza nada. Sólo quita un
+worktree de esta lista que no tenga cambios ni archivos nuevos sin confirmar, cuyos commits
+estén en alguna rama (con HEAD suelto, los que no lo estén se perderían) y del que ninguna
+sesión esté trabajando o abierta en la app. Si no, se conserva y dice por qué. La rama se
+queda, salvo la `alfalfa/cola-…` que creó una cola, que se borra con `git branch -d`: si
+tiene commits sin integrar, Git se niega y se conserva. Las sesiones que trabajaban ahí se
+pueden seguir leyendo, pero su carpeta ya no existe.
+
+En la app, Ajustes ▸ Almacenamiento enseña la misma lista con «Mostrar en Finder», un enlace
+que abre cada sesión ligada y «Quitar…», que pide confirmación.
+
 ## Buscar en sesiones anteriores
 
 El agente tiene `buscar_sesiones`: busca en las conversaciones guardadas de otras
@@ -71,6 +104,14 @@ fecha y quién lo dijo, y cada resultado trae una `ref` para pedir los mensajes 
 alrededor (`alrededor: "a1b2c3#42"`). Sólo lee, así que está en todos los modos,
 también en Plan. La sesión en curso no entra: ya está en su contexto. La idea es la
 de `session_search` de Hermes Agent.
+
+Salvo tras compactar: entonces lo de antes del resumen ya no está en el contexto, pero
+sigue guardado entero en la sesión. Con `esta_sesion: true` el agente busca sólo en su
+propia sesión, y el resumen de la compactación se lo recuerda (como Claude Code, que tras
+compactar deja dicho dónde leer la transcripción completa), así que una pregunta sobre
+algo que se dijo antes («¿qué cifra te di al principio?») se contesta con el mensaje real
+y no con lo que el resumen recuerde. Una sesión continuada en otra nueva no lo recibe: lo
+de antes está en la original. Los subagentes tampoco (no tienen `buscar_sesiones`).
 
 ```bash
 alfalfa --search-sessions "compactación tarifa"         # sesiones de esta carpeta

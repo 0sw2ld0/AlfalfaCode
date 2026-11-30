@@ -114,6 +114,8 @@ de las opciones siguen siendo los de siempre (`--permission-mode ediciones`, `--
 | `--include-external` | `--incluir-externas` |
 | `--session-sizes` | `--espacio-sesiones` |
 | `--free-sessions` | `--liberar-sesiones` |
+| `--session-worktrees` | `--worktrees-sesiones` |
+| `--remove-worktree` | `--quitar-worktree` |
 | `--sort` | `--ordenar` |
 | `--unused-days` | `--sin-usar-dias` |
 | `--include-pinned` | `--incluir-fijadas` |
@@ -390,6 +392,15 @@ guardada y los totales) y `alfalfa --free-sessions ID… --yes --json`, `sesione
 (`movidas`, `saltadas` con su `motivo`, como `en_uso` o `no_existe`, y `liberado`). Sin `--yes`, la
 respuesta es `espacio_sesiones` con `vista_previa`. Por PACAI son `alfalfa.session_storage` y
 `alfalfa.sessions_freed`. Detalle en [Sesiones](guia/sesiones.md#liberar-disco-sesiones-guardadas).
+
+`alfalfa --session-worktrees --json` responde `worktrees_sesiones`: `worktrees` (cada uno con
+`ruta`, `rama`, `bytes`, `existe`, `de_alfalfa`, `repositorio`, `encargo`, `cola`, `limpieza`,
+`sin_sesion` y `sesiones`, cada sesión con `id`, `titulo`, `papel` —`trabaja`, `encargo` o
+`cola`—, `existe` y `en_uso`) y `total`. `alfalfa --remove-worktree RUTA --json` responde
+`worktree_quitado` (`ruta`, `estado` —`quitado`, `conservado` o `rama_conservada`—, `motivo` y
+`rama`) o `error` si la ruta no es un worktree de la lista. Por PACAI son
+`alfalfa.session_worktrees` y `alfalfa.worktree_removed`. Detalle en
+[Sesiones](guia/sesiones.md#worktrees-de-las-sesiones).
 
 `tests/test_alfalfa_stdio.py` cubre mensajes, permisos, las cuatro rutas de
 interrupción (orden/espera × cancelar/EOF) y, en v2, mensajes durante una orden

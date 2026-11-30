@@ -132,22 +132,30 @@ def seleccionar_usuario(mensajes, max_tokens=MAX_TOKENS_USUARIO):
     return list(reversed(elegidos))
 
 
-def mensaje_resumen(resumen):
-    return {'role': 'user', 'content': PREFIJO + '\n' + resumen}
+# Como Claude Code tras compactar, que deja dicho dónde está la transcripción entera: lo de antes
+# del resumen sigue en la sesión y `buscar_sesiones` con `esta_sesion` lo encuentra.
+RECORDAR = ('Lo anterior a este resumen sigue guardado entero en esta sesión. Si necesitas algo exacto que se '
+            'dijo antes (una cifra, un nombre, una decisión, lo que pidió el usuario), no lo supongas: búscalo '
+            'con buscar_sesiones y esta_sesion: true, y lee lo de alrededor con su ref.')
+
+
+def mensaje_resumen(resumen, recordar=False):
+    return {'role': 'user', 'content': PREFIJO + '\n' + resumen + ('\n\n' + RECORDAR if recordar else '')}
 
 
 HISTORIA = ('Mensajes anteriores del usuario en esta sesión, en orden. Ya los atendiste: son historia, '
             'no encargos nuevos; lo que siga pendiente lo dice el resumen.')
 
 
-def historial_compactado(sistema, usuario, resumen, contexto=(), ultimo_es_encargo=True):
+def historial_compactado(sistema, usuario, resumen, contexto=(), ultimo_es_encargo=True, recordar=False):
     """Instrucciones + historia del usuario + contexto del arnés + su último mensaje + resumen.
 
     Codex pasa cada mensaje antiguo suelto y un modelo pequeño los tomaba por
     encargos nuevos (rehacía commits ya hechos). Como en la compactación de
     Claude Code, los anteriores quedan como historia y sólo el último es un
     mensaje del usuario. Al compactar entre turnos (`ultimo_es_encargo` falso) el
-    último también está contestado y va con los demás."""
+    último también está contestado y va con los demás. `recordar`: el agente tiene `buscar_sesiones`
+    y el resumen le dice que lo de antes se puede buscar (RECORDAR)."""
     mensajes = [sistema]
     anteriores, ultimo = (list(usuario[:-1]), list(usuario[-1:])) if ultimo_es_encargo else (list(usuario), [])
     if anteriores:
@@ -155,4 +163,4 @@ def historial_compactado(sistema, usuario, resumen, contexto=(), ultimo_es_encar
             str(n) + '. ' + texto for n, texto in enumerate(anteriores, 1))})
     mensajes += list(contexto)
     mensajes += [{'role': 'user', 'content': t} for t in ultimo]
-    return mensajes + [mensaje_resumen(resumen)]
+    return mensajes + [mensaje_resumen(resumen, recordar)]
