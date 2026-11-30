@@ -142,7 +142,6 @@ code, pre { font-family: var(--vscode-editor-font-family); font-size: var(--vsco
     background: transparent;
     background: color-mix(in srgb, var(--vscode-errorForeground) 12%, transparent);
     border: 1px solid color-mix(in srgb, var(--vscode-errorForeground) 45%, transparent);
-    border-left: 3px solid var(--vscode-errorForeground);
 }
 
 /* -- plan ---------------------------------------------------------------------- */
