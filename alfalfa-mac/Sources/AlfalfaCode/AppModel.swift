@@ -733,6 +733,11 @@ final class AppModel: ObservableObject {
         Task { await manage(["--eliminar-sesion", id]) }
     }
 
+    /// Manda a la Papelera todas las sesiones de una carpeta, menos las que están trabajando.
+    func trashAll(_ group: SidebarGroup) {
+        for row in group.rows where row.sessionID != nil && !row.running { trash(row) }
+    }
+
     /// Crea la sesión bifurcada desde el último turno terminado y la abre, lista para otra indicación.
     func fork(_ row: SidebarRow) {
         guard let id = row.sessionID, !row.running else { return }

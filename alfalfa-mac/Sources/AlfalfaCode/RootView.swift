@@ -102,6 +102,7 @@ struct SidebarView: View {
     @State private var newTitle = ""
     @State private var trashing: SidebarRow?
     @State private var removing: SidebarGroup?
+    @State private var emptying: SidebarGroup?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -201,6 +202,15 @@ struct SidebarView: View {
             Text(FolderMenu.removalMessage(name: group.name, sessions: group.rows.filter { !$0.running && !$0.archived }.count,
                                            running: group.rows.filter(\.running).count))
         }
+        .alert("¿Eliminar todas las sesiones?", isPresented: Binding(get: { emptying != nil },
+                                                                     set: { if !$0 { emptying = nil } }),
+               presenting: emptying) { group in
+            Button("Mover a la Papelera", role: .destructive) { model.trashAll(group); emptying = nil }
+            Button("Cancelar", role: .cancel) { emptying = nil }
+        } message: { group in
+            Text(FolderMenu.trashAllMessage(name: group.name, sessions: trashable(group),
+                                            running: group.rows.filter(\.running).count))
+        }
         .alert("No se pudo cambiar la sesión", isPresented: Binding(get: { model.sessionError != nil },
                                                                      set: { if !$0 { model.sessionError = nil } })) {
             Button("Aceptar", role: .cancel) { model.sessionError = nil }
@@ -266,7 +276,19 @@ struct SidebarView: View {
             .disabled(!exists)
             Divider()
             Button { removing = group } label: { Label("Quitar de la lista…", systemImage: "archivebox") }
+            let count = trashable(group)
+            // En los menús de macOS el rol destructivo no pinta el texto: el rojo va en el propio texto.
+            Button(role: .destructive) { emptying = group } label: {
+                Label { Text("Eliminar todas las sesiones (\(count))…").foregroundStyle(Theme.danger) }
+                    icon: { Image(systemName: "trash") }
+            }
+            .disabled(count == 0)
         }
+    }
+
+    /// Las sesiones de la carpeta que se pueden mandar a la Papelera: todas menos las que trabajan.
+    private func trashable(_ group: SidebarGroup) -> Int {
+        group.rows.filter { $0.sessionID != nil && !$0.running }.count
     }
 
     private func sidebarButton(_ symbol: String, _ title: String, selected: Bool, tint: Color? = nil,
