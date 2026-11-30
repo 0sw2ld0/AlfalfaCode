@@ -246,17 +246,17 @@ Luna y Haiku juntos, 2 repeticiones. Las bandas son las del benchmark de OpenUI,
 | Banda | Requisitos | PACAI UI Lang | OpenUI Lang 1.0 | PACAI JSON con ejemplos |
 |---|---|---|---|---|
 | b1 | 2–3 | **38/40 (95,0 %)** | **38/40 (95,0 %)** | 37/40 (92,5 %) |
-| b2 | 4–6 | 38/40 (95,0 %) | 35/40 (87,5 %) | **39/40 (97,5 %)** |
+| b2 | 4–6 | **39/40 (97,5 %)** | 35/40 (87,5 %) | **39/40 (97,5 %)** |
 | b3 | 7–9 | 30/40 (75,0 %) | 31/40 (77,5 %) | **32/40 (80,0 %)** |
 | b4 | 11–13 | **24/32 (75,0 %)** | 19/30 (63,3 %) | 17/32 (53,1 %) |
 | b5 | 16–18 | 19/32 (59,4 %) | **21/32 (65,6 %)** | **21/32 (65,6 %)** |
-| **Total** | | **149/184 (81,0 %)** | 144/182 (79,1 %) | 146/184 (79,3 %) |
+| **Total** | | **150/184 (81,5 %)** | 144/182 (79,1 %) | 146/184 (79,3 %) |
 | Coste por válida | | **0,71 $/1000** | 0,93 $/1000 | 1,21 $/1000 |
 
 - Los tres formatos quedan en el 79–81 % y bajan con la complejidad. UI Lang va algo por delante, pero con 184
   pantallas la diferencia no es significativa. Es el más barato por pantalla válida: un 23 % menos que OpenUI y un
   41 % menos que el JSON.
-- Depende del modelo: con Luna, OpenUI llega al 94,4 % (UI Lang 84,8 %); con Haiku, UI Lang saca 77,2 % y
+- Depende del modelo: con Luna, OpenUI llega al 94,4 % (UI Lang 85,9 %); con Haiku, UI Lang saca 77,2 % y
   OpenUI 64,1 %.
 - Con 16–18 requisitos, OpenUI publica un 90,6 % con sus modelos, su catálogo de 70 componentes y temperatura 0,7.
   No es comparable con estas cifras.
@@ -279,7 +279,7 @@ visibles.
 
 | Formato (Luna y Haiku, 46 briefs) | Dibujadas al primer intento | En blanco o con excepción | Tras la corrección |
 |---|---|---|---|
-| PACAI UI Lang | 149/184 (81,0 %) | 0 | 183/184 (99,5 %) |
+| PACAI UI Lang | 150/184 (81,5 %) | 0 | 183/184 (99,5 %) |
 | OpenUI Lang 1.0 | **182/182 (100 %)** | 0 | 182/182 |
 | PACAI JSON con ejemplos | 146/184 (79,3 %) | 0 | 183/184 (99,5 %) |
 
@@ -305,7 +305,7 @@ traen las respuestas de §6.2 y §6.3.
 | Gemini 3.8 Flash, esfuerzo bajo (Google, `agy`) | 100 % | 51/51 | 44/44 | ~6,15 $/1000 | 24,7 s | ✓ |
 | GPT-6.2 Sol (OpenAI, Alfalfa) | 100 % | 52/52 | 46/46 | 6,28 $/1000 | 6,0 s | |
 | Gemini 4 Argon, esfuerzo bajo (Google, `agy`) | 100 % | 50/50 | 45/45 | ~9,53 $/1000 | 35,9 s | |
-| GPT-6 Luna (OpenAI, Alfalfa) | 92,2 % | 207/208 | 78/92 | 0,31 $/1000 | 2,4 s | ✓ |
+| GPT-6 Luna (OpenAI, Alfalfa) | 92,7 % | 207/208 | 79/92 | 0,31 $/1000 | 2,4 s | ✓ |
 | Gemma 4 31B (Google, Ollama Cloud) | 90,2 % | 52/52 | 37/46 | ~0,32 $/1000 | 2,4 s | |
 | Kimi K3.1 Pro (Moonshot, Ollama Cloud) | 90,2 % | 52/52 | 37/46 | ~8,64 $/1000 | 4,9 s | |
 | DeepSeek v4.1 Flash (DeepSeek, Alfalfa) | 89,1 % | 52/52 | 36/46 | 0,97 $/1000 | 3,0 s | |
@@ -326,7 +326,7 @@ traen las respuestas de §6.2 y §6.3.
   OpenUI son los que separan.
 - **Sólo Gemini 3.8 Flash, Gemini 4 Argon y GPT-6.2 Sol sacan válidos todos los briefs,** también en la banda de
   16–18 requisitos. Cuestan unas 20 veces más por tarea que Luna.
-- **En la zona barata, a unos 0,31 $/1000 por tarea,** GPT-6 Luna (92,2 %) y MiMo V2.6 Flash (82,9 %) están en
+- **En la zona barata, a unos 0,31 $/1000 por tarea,** GPT-6 Luna (92,7 %) y MiMo V2.6 Flash (82,9 %) están en
   la frontera.
   - Gemma 4 31B (90,2 %) se queda justo fuera: cuesta lo mismo que Luna y valida algo menos. Con 1 repetición, la
     diferencia no es significativa.
@@ -407,12 +407,12 @@ traen las respuestas de §6.2 y §6.3.
 - **En nuestras tareas, UI Lang hace lo pedido más veces y cuesta menos.** Saca 410 exactas, frente a 407 de
   OpenUI y 400 del JSON. Cuesta un 23 % menos que OpenUI y un 37 % menos que el JSON por pantalla exacta. En
   validez a la primera, OpenUI gana por 3 pantallas de 416.
-- **En los briefs de OpenUI, empate en validez** (UI Lang 81,0 %, OpenUI 79,1 %, JSON 79,3 %; la diferencia no es
+- **En los briefs de OpenUI, empate en validez** (UI Lang 81,5 %, OpenUI 79,1 %, JSON 79,3 %; la diferencia no es
   significativa) y UI Lang es el más barato por pantalla válida.
 - **Todo lo que valida se dibuja.** El renderizador no encontró pantallas en blanco ni excepciones en 3377
   respuestas de 15 modelos.
 - **Dónde gana OpenUI:** en tolerancia, porque dibuja aunque haya errores, y en los briefs largos con Luna (94,4 %
-  frente a 84,8 %). En el
+  frente a 85,9 %). En el
   streaming va por delante por poco: el primer contenido se ve 0,01–0,15 s antes, y casi todo es la valla más corta.
 
 ## 7. Cómo repetirlo

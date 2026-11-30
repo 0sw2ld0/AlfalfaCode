@@ -819,6 +819,26 @@ def test_ids_con_tildes_o_mayusculas_se_leen_en_ascii_si_son_coherentes():
             ui_lang.leer_linea(malo)
 
 
+def test_nombres_de_accion_y_de_campo_con_tildes_se_leen_en_ascii_como_en_json():
+    flujo = ui_lang.Flujo(catalogo())
+    flujo.alimentar('root Form "Añadir" @submit={"send":"añadir_gasto","with":["descripción"]} > campo\n'
+                    'campo Input "Descripción" name=descripción\n')
+    nodos, diagnosticos = flujo.cerrar()
+    assert diagnosticos == []
+    assert nodos[0]['events']['submit'] == {'send': 'anadir_gasto', 'with': ['descripcion']}
+    assert nodos[1]['props']['name'] == 'descripcion'
+    assert nodos[1]['props']['label'] == 'Descripción'          # lo que se ve no se toca
+    assert 'añadir_gasto → anadir_gasto: los nombres van en a-z, 0-9 y _.' in flujo.reparaciones
+    assert 'descripción → descripcion: los nombres van en a-z, 0-9 y _.' in flujo.reparaciones
+    # Igual que el mismo nodo escrito en JSON.
+    json_vistas, ui_lang_vistas = Vistas(catalogo()), Vistas(catalogo())
+    boton_json = '{"id":"b","component":"Button","props":{"label":"Añadir"},"events":{"press":{"send":"añadir_gasto"}}}'
+    a, _ = json_vistas.aplicar({'view': 'v'}, ['{"id":"root","component":"Stack","children":["b"]}', boton_json])
+    b, _ = ui_lang_vistas.aplicar({'view': 'v', 'lang': True},
+                                  ['root Stack > b', 'b Button "Añadir" @press={"send":"añadir_gasto"}'])
+    assert a['nodes'] == b['nodes']
+
+
 def test_dos_ids_que_solo_cambian_en_tildes_no_se_juntan():
     flujo = ui_lang.Flujo(catalogo())
     flujo.alimentar('root Stack > prevision,previsión\nprevision Text "A"\nprevisión Text "B"\n')

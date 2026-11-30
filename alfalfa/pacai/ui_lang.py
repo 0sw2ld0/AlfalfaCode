@@ -44,7 +44,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from . import piezas
-from .ui import BASE, CON_HIJOS, EVENTOS, Catalogo
+from .ui import BASE, CON_HIJOS, EVENTOS, Catalogo, ascii_de, eventos_en_ascii
 
 __all__ = ['FLAG', 'VALLA_LANG', 'MODELOS_MEDIDOS', 'activo', 'forzado', 'medido', 'para_modelo', 'Ficha', 'fichas',
            'ErrorDeLinea', 'Linea', 'leer_linea', 'nodo_de',
@@ -354,6 +354,11 @@ def nodo_de(linea: Linea, catalogo: Catalogo, tabla: dict[str, Ficha], ficha: Fi
         defecto = (esquema.get('properties') or {}).get(prop, {})
         if prop not in props and 'default' in defecto:
             props[prop] = copy.deepcopy(defecto['default'])     # sólo los defaults que declara el catálogo
+    if isinstance(props.get('name'), str) and ascii_de(props['name']) != props['name']:
+        # El campo y las acciones que lo leen (`with`) pasan a ASCII igual, como en JSON (`ui._normalizar_nodo`).
+        if reparaciones is not None:
+            reparaciones.append(f'{props["name"]} → {ascii_de(props["name"])}: los nombres van en a-z, 0-9 y _.')
+        props['name'] = ascii_de(props['name'])
     nodo: dict[str, Any] = {'id': linea.ident, 'component': ficha.componente}
     if props:
         nodo['props'] = props
@@ -369,9 +374,26 @@ def nodo_de(linea: Linea, catalogo: Catalogo, tabla: dict[str, Ficha], ficha: Fi
             raise ErrorDeLinea(f'{ficha.componente} no tiene el evento ' + ', '.join(sorted(fuera))
                                + (' (tiene ' + ', '.join(ficha.eventos) + ')' if ficha.eventos else '') + '.',
                                linea.ident)
-        nodo['events'] = dict(linea.eventos)
+        nodo['events'] = eventos_en_ascii(linea.eventos)
+        if reparaciones is not None:
+            reparaciones += [nota for nota in _acciones_en_ascii(linea.eventos, nodo['events'])
+                             if nota not in reparaciones]
     _validar(nodo, catalogo, linea.ident)
     return nodo
+
+
+def _acciones_en_ascii(escritos: dict, leidos: dict) -> list[str]:
+    """Las reparaciones de los nombres de acción que se pasaron a ASCII, como las de los ids: `añadir_gasto →
+    anadir_gasto`. En JSON el motor ya los pasaba (`ui.eventos_en_ascii`); en PACAI UI Lang se perdía el botón."""
+    def nombres(eventos):
+        for spec in eventos.values():
+            for accion in spec if isinstance(spec, list) else [spec]:
+                if isinstance(accion, dict):
+                    yield accion.get('send')
+                    yield from accion.get('with') or []
+                    yield from accion.get('set') or {}
+    return [f'{a} → {b}: los nombres van en a-z, 0-9 y _.'
+            for a, b in zip(nombres(escritos), nombres(leidos)) if isinstance(a, str) and a != b]
 
 
 def _props_con_posicional(linea: Linea, ficha: Ficha, reparaciones: list[str] | None = None) -> dict:

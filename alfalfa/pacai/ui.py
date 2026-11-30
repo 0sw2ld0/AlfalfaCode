@@ -158,8 +158,7 @@ def _normalizar_nodo(nodo: Any) -> Any:
             props[clave] = valor
         nodo['props'] = props
     if isinstance(nodo.get('events'), dict):
-        nodo['events'] = {evento: ([_normalizar_accion(a) for a in spec] if isinstance(spec, list)
-                                   else _normalizar_accion(spec)) for evento, spec in nodo['events'].items()}
+        nodo['events'] = eventos_en_ascii(nodo['events'])
         _sin_set_de_su_campo(nodo)
     return nodo
 
@@ -186,6 +185,12 @@ def _sin_set_de_su_campo(nodo: dict) -> None:
         del nodo['events']['change']
         if not nodo['events']:
             del nodo['events']
+
+
+def eventos_en_ascii(eventos: dict) -> dict:
+    """Los eventos de un nodo con los nombres de sus acciones en ASCII (`send`, las claves de `with` y de `set`)."""
+    return {evento: ([_normalizar_accion(a) for a in spec] if isinstance(spec, list) else _normalizar_accion(spec))
+            for evento, spec in eventos.items()}
 
 
 def _normalizar_accion(accion: Any) -> Any:

@@ -2,7 +2,7 @@ modelo,validez_pct,tareas_validas,tareas_n,briefs_validas,briefs_n,coste_tarea_m
 gemini-3.8-flash-low,100.0,51,51,44,44,6.1478,461.75,24.74,True,True,False
 gpt-6.2-sol,100.0,52,52,46,46,6.2756,279.0,6.04,False,False,False
 gemini-4-argon-low,100.0,50,50,45,45,9.5277,464.0,35.85,False,True,False
-gpt-6-luna,92.2,207,208,78,92,0.3136,262.25,2.37,True,False,False
+gpt-6-luna,92.7,207,208,79,92,0.3136,262.25,2.37,True,False,False
 gemma4:31b-cloud,90.2,52,52,37,46,0.3176,266.75,2.39,False,True,False
 kimi-k3.1-pro:cloud,90.2,52,52,37,46,8.6413,397.0,4.85,False,True,False
 deepseek-v4.1-flash,89.1,52,52,36,46,0.9699,364.5,2.97,False,False,False

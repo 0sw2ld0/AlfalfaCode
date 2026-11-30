@@ -1162,3 +1162,22 @@ root Stack direction=vertical gap=medium > …
 Lo que queda de los briefs de Luna con UI Lang (14 de 92) ya no es sintaxis: hijos que se nombran y no se definen,
 un nodo colgado de dos padres, `Stat` sin consulta o con un `campo` fuera del catálogo, un `Select` sin opciones y
 una respuesta que se niega con un límite de nodos inventado. Son decisiones de diseño, no tolerancias.
+
+### 10.7 Nombres de acción y de campo con tildes, también en PACAI UI Lang (30 de noviembre de 2026)
+
+En JSON el motor ya pasaba a ASCII los nombres de las acciones (`send`, las claves de `with` y de `set`) y el `name`
+de los campos (`ui._normalizar_nodo`). En PACAI UI Lang la línea se validaba antes, así que un botón con
+`@press={"send":"añadir_gasto"}` se perdía entero (`is not valid under any of the given schemas`).
+
+- Ahora `nodo_de` hace lo mismo que el JSON (`ui.eventos_en_ascii` y `ui.ascii_de`): `añadir_gasto` → `anadir_gasto`,
+  `name=descripción` → `descripcion`, y el `with` que lo lee igual. Los textos que se ven no se tocan.
+- En un alta queda en las reparaciones (`añadir_gasto → anadir_gasto: los nombres van en a-z, 0-9 y _.`). En un
+  cambio se pasa sin aviso, como en JSON.
+- El mismo nodo escrito en JSON y en UI Lang da el mismo `pacai.ui/1`
+  (`test_nombres_de_accion_y_de_campo_con_tildes_se_leen_en_ascii_como_en_json`).
+
+**Medida, sin gastar:** las 1868 respuestas guardadas de UI Lang, vueltas a validar.
+
+- **1 pantalla más,** válida y exacta: Luna en los briefs pasa de 78/92 a 79/92 (85,9 %). Con Luna y Haiku juntos, los
+  briefs pasan de 149/184 (81,0 %) a 150/184 (81,5 %).
+- **Ninguna otra respuesta cambia:** las 1618 que ya valían dan los mismos nodos.
