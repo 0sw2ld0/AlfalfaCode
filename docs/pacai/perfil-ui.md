@@ -393,20 +393,10 @@ Las preguntas abiertas del primer borrador, ya resueltas:
 4. **El estado de la vista es local.** Vive en el cliente y solo viaja con `send`. La ruta `/client/ui/<vista>`
    de `shared_state` queda reservada para una versión 2 que refleje el estado en vivo; un cliente de la
    versión 1 no debe escribir en ella.
-5. **Coste en tokens: medido.** Con la vista final del ejemplo (tabla de 3 tickets y formulario de 2 campos),
-   contada con el tokenizador `o200k_base` (el de Claude es distinto; las proporciones sirven de guía):
-
-   | Forma | Tokens |
-   | --- | --- |
-   | La misma información en markdown, sin interacción | 75 |
-   | `pacai-ui`, vista completa | 276 |
-   | `pacai-ui` con claves de una letra (`c`, `p`, `kids`, `on`) | 276 |
-   | Sintaxis de línea al estilo OpenUI Lang (aproximada) | 197 |
-   | `pacai-ui`, turno siguiente con `patch` (2 nodos) | 158 |
-
-   Conclusiones: una pantalla cuesta unas 3,7 veces lo que el texto equivalente, y un 40 % más que una
-   sintaxis propia de línea. El `patch` ahorra un 43 % frente a reescribir la vista. Se acepta ese 40 % a cambio
-   de validar con JSON Schema y no tener que escribir un analizador en cada cliente.
+5. **Coste en tokens.** En la vista de ejemplo (tabla de 3 tickets y formulario de 2 campos),
+   con `o200k_base`, los nodos de una vista completa en PACAI JSON ocupan 276 tokens. Un `patch`
+   de dos nodos en el turno siguiente ocupa 158. La [comparación con PACAI UI Lang](ui-lang.md#6-mediciones-frente-a-pacai-json)
+   mide la validez, la exactitud y el coste en 52 tareas.
 6. **Claves legibles.** El primer borrador usaba claves de una letra (`c`, `p`, `kids`, `on`) para ahorrar
    tokens, pero no ahorran nada: `c` y `component` son un token cada una. El coste está en la puntuación de
    JSON y en los datos. Los nodos usan `component`, `props`, `children` y `events`, que el modelo y las
@@ -492,7 +482,7 @@ bajo_top PriceBars query={"tipo":"productos","orden":"baja","limite":6}
   - **Sin `root`, con la raíz con otro nombre:** si la primera línea valió, es un contenedor (Stack, Card, Form o un
     componente propio con hijos) y no cuelga de nadie, es la raíz con otro nombre (`raiz`, `fila`: lo hace Haiku,
     §10.1) y pasa a llamarse `root`, sin un nodo de más. El modelo ve después la pantalla con `root`.
-  - **Sin `root`, en cualquier otro caso** (como en OpenUI Lang, donde la primera sentencia es la raíz): un `root`
+  - **Sin `root`, en cualquier otro caso**: un `root`
     `Stack direction=vertical` nuevo envuelve los nodos que no son hijos de ningún otro, en el orden en que llegaron.
     Los ids no cambian, así que un cambio posterior a `formulario` funciona. Para las dos reglas: si el modelo
     escribió un `root` y se rechazó (aunque la línea no se pueda leer), o no hay nodos de primer nivel, sigue siendo
@@ -599,185 +589,21 @@ ejemplo). Con los modelos que no se han medido, la validez puede ser algo menor 
 **Lo que no se ha probado**
 
 - Ningún otro modelo con este rigor (Sonnet, Opus, GPT-6 sin Luna, DeepSeek, Gemma…): usan UI Lang sin esa
-  garantía; la clasificación de `docs/pacai/ui-lang.md` §6 da lo que sí se midió.
+  garantía. Las [mediciones de UI Lang](ui-lang.md#6-mediciones-frente-a-pacai-json) detallan los dos modelos evaluados.
 - Una sesión de verdad en la app de Mac con Luna o Haiku: la medida es por tarea, sin herramientas ni historial.
 - Cambiar de modelo a mitad de sesión con pantallas en el historial.
 - El streaming por trozos sigue sin servirse (el servicio no trocea). *(Ya no: desde la 10.5 sale a trozos, con el cambio de Alfalfa Cloud.)*
 - Datos: `muestra-haiku-lang3-valla.jsonl` y `muestra-haiku-lang3-raiz.jsonl`, en las notas de la sesión.
 
-### 10.2 PACAI UI Lang frente a OpenUI Lang 1.0 y el JSON (26 de noviembre de 2026)
+### 10.2 Mediciones frente a PACAI JSON
 
-La página para quien no conoce el formato, con el benchmark ampliado (pantallas que se dibujan en un navegador,
-validez por complejidad y clasificación de modelos), es [`ui-lang.md`](ui-lang.md).
-
-**Qué se compara.** Los tres formatos describen las mismas pantallas, con el mismo catálogo (los 12 componentes base y
-los 6 de CuyMercado), un ejemplo por componente traducido a cada sintaxis y el mismo validador (los nodos se convierten
-a `pacai.ui/1` y pasan el catálogo y el árbol).
-
-- **PACAI JSON con ejemplos** (`json_ej`): el camino por defecto de los modelos sin UI Lang.
-- **PACAI UI Lang** (`lang`): lo que ven hoy GPT-6 Luna y Claude Haiku 5.5.
-- **OpenUI Lang 1.0** (`openui_ej`): según la especificación oficial (`thesysdev/openui`, `spec/language.md` y
-  `spec/prompt.md`, 1.0). Tiene argumentos posicionales y `$clave` para el estado. Las acciones son `@OpenUrl`, `@Set`
-  y una acción propia de la librería, `@Send(nombre, with?)`, para los eventos que ejecuta el anfitrión. Los cambios
-  van en modo edición: se fusiona por nombre, `nombre = null` borra y se recoge lo que `root` ya no alcanza. Si no
-  hay `root`, la primera sentencia con `Stack` hace de raíz. Las comas son opcionales y se admiten comentarios.
-  Se acepta la respuesta sin valla, y la cola de un stream cortado se cierra sola.
-  - El lector es nuestro (`scripts/openui_lang.py`, sin el SDK) y lo prueba `tests/test_openui_lang_piloto.py`.
-  - El prompt sigue el orden del que genera el SDK: sintaxis, firmas con tipos, acciones, streaming, modo edición
-    y verificación final.
-  - Como en el benchmark de OpenUI, cuentan como fallo todo error del lector, las referencias sin definir y los
-    huérfanos.
-  - **El piloto anterior (§8 de la medición) usaba una versión anterior a la 1.0.** Los eventos iban como un objeto,
-    no había acciones `@` y los hijos iban detrás de las props, sin borrado ni recolección. Se ha puesto al día.
-
-**Qué publica OpenUI.** Su benchmark (`thesysdev/generative-ui-bench`) usa 46 briefs en 5 bandas de complejidad, 6
-modelos, temperatura 0,7, su catálogo de 70 componentes y 4 generaciones por brief. Compara OpenUI Lang con A2UI y
-json-render en validez estructural, pantallas que se dibujan, tokens y coste. La latencia no la mide: la estima a 50
-tokens/s. Su titular es «hasta 3 veces más rápido y un 67 % menos de tokens que JSON». Ese 67 % es un máximo: con
-sus propias cifras sale un 52–58 % menos de salida.
-
-**Condiciones.**
-
-- **Script:** `scripts/comparar_formatos_ui.py`, por el servicio Alfalfa, con esfuerzo bajo, temperatura 0, sin
-  herramientas, en streaming y con una corrección.
-- **Tanda A:** las 52 tareas de §10.1, con Luna y Haiku y 4 repeticiones. Son 1248 peticiones.
-- **Tanda B:** los 46 briefs de OpenUI, sin cambiar el texto, con Luna y Haiku y 2 repeticiones. Son 552 peticiones;
-  el filtro de OpenAI rechazó 2 de Luna. Válida es sin errores y con tantos componentes alcanzables como requisitos
-  (su «suelo de cobertura»).
-- **Tanda C:** GLM 5.3 Flash, DeepSeek v4.1 Flash y GPT-6.2 Sol, con las 52 tareas y 1 repetición. Son 468
-  peticiones. Son los modelos de Alfalfa más cercanos a los de OpenUI; los suyos exactos no están en Alfalfa.
-- **Coste:** 1,83 US$ en total.
-- **Datos:** `docs/pacai/datos/formatos-ui-*.jsonl`, con todas las respuestas. El informe sale de
-  `python scripts/comparar_formatos_ui.py informe --revalidar docs/pacai/datos/*.jsonl`.
-
-**Las 52 tareas** (válidas y exactas al primer intento; coste del primer intento por pantalla exacta):
-
-| Modelo | Formato | n | Válidas 1.er intento | IC95 % Wilson | Exactas | Entrada (med.) | Salida (med.) | Total (med.) | Coste por exacta |
-|---|---|---:|---|---|---:|---:|---:|---:|---:|
-| GPT-6 Luna | PACAI UI Lang | 208 | 203 (97,6 %) | 94,5–99,0 % | 197 | 1300 | 74 | 1,34 s | **0,20 $/1000** |
-| GPT-6 Luna | OpenUI Lang 1.0 | 207 | **207 (100 %)** | 98,2–100 % | 195 | 1894 | 67 | 1,42 s | 0,25 $/1000 |
-| GPT-6 Luna | PACAI JSON con ejemplos | 208 | 207 (99,5 %) | 97,3–99,9 % | 198 | 2088 | 104 | 1,62 s | 0,30 $/1000 |
-| Claude Haiku 5.5 | PACAI UI Lang | 208 | 201 (96,6 %) | 93,2–98,4 % | 186 | 2110 | 118 | 1,14 s | **0,33 $/1000** |
-| Claude Haiku 5.5 | OpenUI Lang 1.0 | 208 | **208 (100 %)** | 98,2–100 % | 182 | 3014 | 113 | 1,15 s | 0,43 $/1000 |
-| Claude Haiku 5.5 | PACAI JSON con ejemplos | 208 | 200 (96,2 %) | 92,6–98,0 % | 182 | 3390 | 158 | 1,28 s | 0,52 $/1000 |
-| GLM 5.3 Flash | PACAI UI Lang | 52 | 45 (86,5 %) | 74,7–93,3 % | 43 | 1334 | 72 | 1,37 s | **0,30 $/1000** |
-| GLM 5.3 Flash | OpenUI Lang 1.0 | 52 | **52 (100 %)** | 93,1–100 % | 49 | 1956 | 74 | 1,38 s | 0,37 $/1000 |
-| GLM 5.3 Flash | PACAI JSON con ejemplos | 52 | 48 (92,3 %) | 81,8–97,0 % | 45 | 2116 | 119 | 1,53 s | 0,46 $/1000 |
-| DeepSeek v4.1 Flash | PACAI UI Lang | 52 | 52 (100 %) | 93,1–100 % | 50 | 1439 | 84 | 0,98 s | **0,59 $/1000** |
-| DeepSeek v4.1 Flash | OpenUI Lang 1.0 | 52 | 52 (100 %) | 93,1–100 % | 48 | 2060 | 73 | 0,98 s | 0,81 $/1000 |
-| DeepSeek v4.1 Flash | PACAI JSON con ejemplos | 52 | 52 (100 %) | 93,1–100 % | 49 | 2287 | 116 | 0,97 s | 0,94 $/1000 |
-| GPT-6.2 Sol | PACAI UI Lang | 52 | 52 (100 %) | 93,1–100 % | 49 | 1300 | 65 | 1,96 s | **3,63 $/1000** |
-| GPT-6.2 Sol | OpenUI Lang 1.0 | 52 | 52 (100 %) | 93,1–100 % | 49 | 1894 | 66 | 2,05 s | 5,02 $/1000 |
-| GPT-6.2 Sol | PACAI JSON con ejemplos | 52 | 52 (100 %) | 93,1–100 % | 50 | 2088 | 109 | 2,46 s | 5,89 $/1000 |
-
-Con Luna y Haiku juntos:
-
-- **Válidas a la primera:** UI Lang 404/416 (97,1 %), OpenUI 415/415 (100 %) y JSON 407/416 (97,8 %).
-- **Exactas:** 383, 377 y 380.
-- **Coste por pantalla exacta:** 0,26, 0,34 y 0,40 $/1000. OpenUI cuesta un 31 % más que UI Lang y el JSON un 56 %
-  más.
-
-Por tipo, Luna y Haiku juntos:
-
-- **Altas:** los tres formatos salen válidas en las 256.
-  - Exactas: UI Lang 237, OpenUI 228 y JSON 238.
-  - Salida mediana: 83–139 tokens en UI Lang, 85–143 en OpenUI y 130–214 en JSON.
-- **Cambios:**
-  - Válidos: UI Lang 148/160, **OpenUI 159/159** y JSON 151/160.
-  - Exactos: 146, 149 y 142.
-  - Salida mediana: 70–100 tokens en UI Lang, **49–81** en OpenUI y 83–103 en JSON.
-
-**Los 46 briefs de OpenUI** (válidas al primer intento; sin «exacta»):
-
-| Modelo | PACAI UI Lang | OpenUI Lang 1.0 | PACAI JSON con ejemplos |
-|---|---|---|---|
-| GPT-6 Luna | 73/92 (79,3 %), 0,56 $/1000 por válida | **85/90 (94,4 %)**, 0,63 $/1000 | 71/92 (77,2 %), 1,03 $/1000 |
-| Claude Haiku 5.5 | 71/92 (77,2 %), **0,93 $/1000** | 59/92 (64,1 %), 1,35 $/1000 | **75/92 (81,5 %)**, 1,39 $/1000 |
-
-- **Por bandas:** los tres bajan con la complejidad. Con 2–6 requisitos van del 88 al 98 %; con 11–20, del 53 al
-  72 %.
-- **Haiku con OpenUI** pierde sobre todo por nodos que no cuelgan de `root` (18) y por poner `@Send` en un `change`,
-  donde sólo vale `@Set` (12).
-
-**Tokens de la misma pantalla** (`o200k_base`, escritas a mano en los tres formatos):
-
-| Pantalla | JSON | OpenUI | UI Lang |
-|---|---:|---:|---:|
-| Tablero de CuyMercado | 308 | 193 | 146 |
-| Formulario de contacto | 120 | 73 | 66 |
-| Tabla de tickets | 108 | 106 | 96 |
-| Tres tarjetas con enlace | 222 | 162 | 134 |
-| Cambio: «Iguales» en lugar de «Bajaron» | 80 | 52 | 40 |
-
-Prompt de sistema: JSON 2037, OpenUI 1843 y UI Lang 1249 tokens.
-
-**Errores** (clase del primer error de cada pantalla no válida, en las 52 tareas):
-
-- **OpenUI:** ninguno con ningún modelo.
-- **UI Lang:**
-  - con Luna y Haiku: borrar y reescribir el mismo nodo en un cambio (5), hijos colgantes o nodos sueltos (5),
-    sintaxis (1) y sin valla (1);
-  - con GLM: sin valla (4).
-- **JSON:** sin valla (4 con Haiku y 2 con GLM), tipos (3), hijos colgantes (3) y una prop obligatoria (1).
-
-En los briefs, todos los formatos fallan sobre todo en referencias (huérfanos, hijos que faltan) y en tipos o enums.
-
-**Latencia y streaming.**
-
-- **El servicio entrega cada respuesta en un solo trozo,** así que la primera pantalla medida es el total. La mediana
-  va de 1,1 a 1,6 s en las tareas; UI Lang es la más rápida con Luna (1,34 s), por tener menos salida.
-- **Estimada como OpenUI** (tokens hasta ver `root` con un hijo, a 50 tokens/s):
-  - con Luna: OpenUI 0,49 s, UI Lang 0,85 s y JSON 1,50 s;
-  - con Haiku: 0,94, 1,53 y 2,19 s.
-- **Con la respuesta cortada** (altas válidas, regla de streaming de cada formato), la mediana de la pantalla que ya se
-  ve es:
-  - OpenUI: 33–38 % al cortar en el 25 % del texto, 60–63 % al 50 % y 80 % al 75 %;
-  - UI Lang y JSON: 0–20 %, 33–40 % y 67 %.
-- **Por qué:** OpenUI cierra la sentencia a medias (§4 de su especificación), mientras que PACAI sólo publica líneas
-  completas, y en un alta la primera línea suele ser la más larga.
-
-**Conclusiones.**
-
-- **OpenUI Lang 1.0 gana en validez a la primera** en nuestras tareas, con los cinco modelos. La ventaja está en los
-  cambios y en la robustez:
-  - su modo edición (la última definición gana y se recoge lo inalcanzable) no tiene la trampa de UI Lang, que
-    rechaza borrar y reescribir el mismo nodo en un bloque;
-  - acepta la respuesta sin valla;
-  - aguanta mejor el corte del stream.
-- **PACAI UI Lang gana en coste:** es el más barato por pantalla exacta con los cinco modelos y en los briefs. Cuesta
-  un 20–28 % menos que OpenUI y un 33–38 % menos que el JSON, según el modelo, porque su prompt es más corto (hereda `period` y `family` y
-  no lleva tipos) y su salida en las altas también.
-  - También hace lo pedido algo más a menudo en las altas: 237 exactas frente a 228.
-  - La diferencia en validez, 97,1 % frente a 100 %, es de 12 pantallas en 416.
-- **El JSON con ejemplos** es el más estable con Haiku en los briefs largos y no necesita lector nuevo. Es el más caro
-  en todo.
-- **Con los briefs de OpenUI no hay un ganador claro:** depende del modelo. OpenUI gana con Luna (94 %) y pierde con
-  Haiku (64 %). Las cifras de OpenUI (96,9 % de validez) no son comparables con estas: catálogo, modelos y
-  temperatura distintos.
-- **OpenUI no cumple nuestro criterio de adopción frente al JSON.** Cumple en validez, pero su ahorro por pantalla
-  exacta es de un 15–17 % con Luna y Haiku, por debajo del 20 % pedido. UI Lang sigue cumpliéndolo.
-- **Qué mejorar en UI Lang sin cambiar de formato,** y probarlo con estas mismas tareas:
-  - en los cambios, que la última línea de un id gane (borrar y reescribir el mismo nodo ya no sería un error);
-  - aceptar un bloque `pacai-ui-lang` sin valla cuando la respuesta entera son líneas del formato;
-  - en el streaming, publicar la línea pendiente cerrándola.
-
-**Lo que no se ha probado.**
-
-- Los modelos exactos de OpenUI (GPT-5.6 Sol, Opus 4.8, Kimi K3, Gemini 3.7 Flash…), que no están en Alfalfa.
-- Su SDK y su renderizador reales: el lector es nuestro, aunque sigue su especificación y sus códigos de error.
-- Su temperatura de 0,7: aquí se usó la de nuestro criterio, 0.
-- El streaming de verdad: el servicio no trocea, así que el tiempo hasta la primera pantalla es una estimación y los
-  cortes se calculan sobre respuestas guardadas. *(Ya no: desde la 10.5 sale a trozos, con el cambio de Alfalfa Cloud.)*
-- Conversaciones con historial y el prompt real del motor: aquí cada tarea va sola.
-- La caché de prompt, que el servicio no informa. Con ella la entrada pesaría menos en los tres formatos y las
-  diferencias de coste se acortarían.
-
-La página con gráficos de esta comparación es un artifact de Claude: https://claude.ai/artifact/Att5jCddwadVTmNRreMYTP
-(privado hasta que se comparta).
+La [referencia de PACAI UI Lang](ui-lang.md#6-mediciones-frente-a-pacai-json) compara los dos formatos
+con las mismas 52 tareas, los mismos modelos y el mismo catálogo. Incluye los resultados y los pasos
+para revalidar las respuestas guardadas.
 
 ### 10.3 Reglas para perder menos pantallas (26 de noviembre de 2026)
 
-La comparación con OpenUI Lang 1.0 y el JSON (§10.2) mostró dónde perdía pantallas UI Lang:
+Las pruebas de UI Lang mostraron dónde perdía pantallas:
 
 - en los cambios que borran y reescriben el mismo nodo, o que borran un id que no existe;
 - en las respuestas sin valla;
@@ -807,14 +633,8 @@ de §10.2), vueltas a validar con el motor nuevo.
 
 - **Luna y Haiku juntos:** UI Lang pasa de 404/416 (97,1 %) a **412/416 (99,0 %)** de válidas, y de 383 a **391**
   exactas.
-  - Frente a 415/415 y 377 exactas de OpenUI, y 407/416 y 380 exactas del JSON con ejemplos.
-  - Es el formato con más pantallas que hacen lo pedido.
-- **Coste por pantalla exacta:** 0,254 $/1000, un 25 % menos que OpenUI y un 37 % menos que el JSON.
-- **Los briefs de OpenUI no cambian** (78 %): allí UI Lang falla por referencias, tipos y sintaxis, no por estas
-  reglas.
 - **Lo que queda** en las 52 tareas con Luna y Haiku (4 de 416):
-  - **3 de Haiku**, en la misma tarea: crea un panel nuevo y no lo cuelga de `root`. El benchmark de OpenUI también
-    lo cuenta como error (huérfano), y no se arregla sin adivinar dónde va.
+  - **3 de Haiku**, en la misma tarea: crea un panel nuevo y no lo cuelga de `root`. El motor no puede deducir dónde va.
   - **1 de Luna:** escribe `***` y un carácter suelto en vez de la valla.
 
   Para llegar al 100 % habría que tocar el prompt o la gramática, y medirlo con una tanda nueva.
@@ -928,31 +748,16 @@ y no lo pedido. Ahora aceptan otra forma de dibujar exactamente lo mismo:
 
 | | Válidas | Exactas antes | Exactas con las comprobaciones revisadas | Coste por exacta |
 |---|---|---|---|---|
-| OpenUI Lang 1.0 (comparación) | 415/415 | 377 | 407 | 0,314 m$ |
 | PACAI JSON con ejemplos (comparación) | 407/416 | 380 | 400 | 0,383 m$ |
 | UI Lang con las reglas, prompt anterior (comparación) | 412/416 | 391 | 410 | 0,242 m$ |
 | **UI Lang con los cambios 1 y 2 de prompt** (su tanda) | **413/416** | 389 | **409** | **0,244 m$** |
 
-- **OpenUI es el que más sube** (+30), porque sufría las mismas formas que ahora se aceptan.
-- **Las diferencias entre formatos en exactas se acortan.** UI Lang queda a la par de OpenUI y por delante del JSON.
-- **El coste por pantalla exacta no cambia de orden:** UI Lang cuesta un 22–23 % menos que OpenUI y un 36 % menos
-  que el JSON.
+- En esta revalidación, UI Lang cuesta alrededor de un 37 % menos por pantalla exacta que PACAI JSON.
 - **Con los cambios 1 y 2**, Haiku hace bien la tarea del historial de palta y limón en 4 de 4: ya no la deja huérfana,
   y ponerla antes de la nota vale. Sólo quedan 4 no exactas:
   - Luna, en «rejilla de 3 columnas» con un `Stack` (2);
   - Haiku, en «lado a lado» con un `Stack direction=grid` (2). Esto puede ser un efecto del ejemplo de rejilla del
     cambio 2.
-
-**Por qué OpenUI no dejaba huérfanos.**
-
-- **Su gramática no lo evita.** En OpenUI, el padre también nombra a sus hijos en una lista (`root = Stack([…, p_hist,
-  …])`), igual que el `>` de UI Lang, y un nodo sin colgar también es un error.
-- **Lo evita su prompt.** Tiene una regla propia: «toda variable, salvo root, tiene que estar referenciada; si no, no
-  se dibuja: pon siempre las variables que defines en la lista de children de su padre». Y la repite en la
-  verificación final.
-- **El cambio 1 lleva esa regla al prompt de UI Lang,** y los huérfanos de Haiku desaparecen en las dos tandas que lo llevan.
-- **Lo de poner el panel antes de la fuente también lo hacía Haiku en OpenUI** (4 de 4 en las dos tareas «al final»).
-  No era un fallo del formato.
 
 **Una línea con sólo el id** (`c_bajaron` en vez de `-c_bajaron`). Una segunda lluvia de ideas (los mismos cuatro
 modelos, 0,90 US$) descartó dos alternativas:
@@ -986,7 +791,6 @@ apartado con el motor anterior y con el nuevo.
 |---|---|---|---|
 | Antes de esta regla | 413/416 (99,3 %) | 409 | 0,244 m$ |
 | **Con esta regla** | **415/416 (99,8 %)** | **411** | **0,242 m$** |
-| OpenUI Lang 1.0, como referencia | 415/415 (100 %) | 407 | 0,314 m$ |
 
 La única que falla es la valla pegada de Luna (`-cifra?```pacai-ui-lang …`): es otro problema y se deja aparte.
 
@@ -1023,10 +827,8 @@ de este apartado.
 | Antes de las dos últimas reglas | 413/416 (99,3 %) | 97,9–99,8 % | 409 | 0,244 m$ |
 | Con la baja sin guion | 415/416 (99,8 %) | 98,7–100 % | 411 | 0,242 m$ |
 | **Con el bloque reabierto** | **416/416 (100 %)** | **99,1–100 %** | **412** | **0,242 m$** |
-| OpenUI Lang 1.0, como referencia | 415/415 (100 %) | 99,1–100 % | 407 | 0,314 m$ |
 
-Con Luna y Haiku, UI Lang queda con todas las pantallas válidas a la primera en las 52 tareas. Hace lo pedido en 412
-de 416 y cuesta un 23 % menos por pantalla exacta que OpenUI.
+Con Luna y Haiku, UI Lang queda con todas las pantallas válidas a la primera en esa tanda y hace lo pedido en 412 de 416.
 
 Las 4 que no son exactas son modelos que eligen otra forma de lo pedido:
 
@@ -1050,7 +852,6 @@ respuestas ya guardadas. Para confirmarlas se pidieron respuestas nuevas:
 | Claude Haiku 5.5 | 208 | **208 (100 %)** | 98,2–100 % | 207 | 2145 | 117 | 1,15 s · 1,51 s | 0,291 m$ |
 | **Luna y Haiku** | 416 | **416 (100 %)** | **99,1–100 %** | **412** | 1792 | 95 | 1,32 s · 1,89 s | **0,239 m$** |
 | Revalidación anterior, como referencia | 416 | 416 (100 %) | 99,1–100 % | 412 | — | — | — | 0,242 m$ |
-| OpenUI Lang 1.0 (§10.2), como referencia | 415 | 415 (100 %) | 99,1–100 % | 377 | — | — | — | 0,314 m$ |
 
 - **Se confirma con respuestas nuevas:** ninguna pantalla no válida, en altas ni en cambios (256/256 y 160/160).
   Ninguna necesitó la corrección.
@@ -1059,14 +860,12 @@ respuestas ya guardadas. Para confirmarlas se pidieron respuestas nuevas:
   - «lado a lado» con un `Stack direction=grid` (Haiku 1, Luna 1).
 
   Todos los cambios salen exactos (160/160).
-- **Coste:** 0,239 m$ por pantalla exacta, un 24 % menos que OpenUI en §10.2.
 - **El intervalo de Wilson** dice que, con esta muestra, la tasa real de pantallas válidas a la primera está por
   encima del 99,1 % con un 95 % de confianza. No demuestra que un fallo sea imposible.
 
 ### 10.4 Dos tolerancias más que dejan el mismo árbol (27 de noviembre de 2026)
 
-Salen del benchmark de UI Lang con los briefs de OpenUI y de una lluvia de ideas de la Mesa Dorada. Ocho
-pantallas de Luna y Haiku se perdían por sintaxis, y casi todas por dos fallos que no cambian lo pedido:
+Dos ajustes de sintaxis conservan el árbol que describe el modelo:
 
 5. **Un `>` sin nada detrás** (`current Card "Ahora" detail="…" >`) vale como si no estuviera: el nodo no tiene
    hijos. Una lista empezada (`> a,`) sigue siendo un error.
@@ -1082,19 +881,6 @@ Lo que **no** se repara, porque obligaría a adivinar:
 - un panel que el modelo define pero no pone en el `>` de ningún padre;
 - un hijo que se nombra en el padre y no se define.
 
-Son la mayoría de los fallos de referencias de los briefs. Si se arreglan, será en el prompt, y eso pide una tanda
-nueva.
-
-**Medida, sin gastar:** todas las respuestas guardadas de UI Lang, vueltas a validar con el motor nuevo. Son las
-de §10.2 y las de la clasificación de 15 modelos del benchmark (1868 respuestas).
-
-- **5 pantallas más,** válidas y exactas:
-  - 4 de Luna en los briefs de OpenUI: de 73/92 a 77/92. Con Luna y Haiku juntos, los briefs pasan de 144/184 (78,3 %) a
-    148/184 (80,4 %).
-  - 1 de GLM 5.3 Flash en las 52 tareas: de 49/52 a 50/52.
-- **Ninguna pantalla que ya valía cambia:** las 1868 dan los mismos nodos `pacai.ui/1`.
-- **Las demás pantallas con estos dos fallos** (Haiku y otros modelos) ahora pasan la sintaxis, pero fallan en un
-  error real del catálogo, casi siempre un enum. Es el diagnóstico correcto para la corrección.
 
 ### 10.5 La pantalla a trozos, mientras el modelo escribe (29 de noviembre de 2026)
 
@@ -1129,7 +915,7 @@ frase sale a los ~1,8 s y las tarjetas van apareciendo una a una hasta los ~8 s,
 
 ### 10.6 La valla con asteriscos, y todas las vallas a trozos (30 de noviembre de 2026)
 
-Sale de repasar los briefs que Luna pierde con UI Lang y gana con OpenUI. Un brief llegó así:
+El modelo a veces abre el bloque con una valla de asteriscos:
 
 ````text
 ***pacai-ui-lang view=b5_plant
@@ -1155,18 +941,6 @@ root Stack direction=vertical gap=medium > …
    - Lo que usan los modelos en esas respuestas: ```` ``` ```` al principio de la línea en el 98,3 %, a media línea
      en el 0,8 % (20), sin valla en el 0,9 % (23) y `***` una vez. `~~~` y `:::` no han salido nunca.
 
-**Medida, sin gastar:** las mismas 1868 respuestas guardadas de UI Lang, vueltas a validar.
-
-- **1 pantalla más,** válida y exacta: Luna en los briefs pasa de 77/92 a 78/92 (84,8 %). Con Luna y Haiku juntos,
-  los briefs pasan de 148/184 (80,4 %) a 149/184 (81,0 %).
-- **Ninguna otra respuesta cambia:** las otras 1867 dan los mismos bloques y los mismos nodos `pacai.ui/1`.
-- La pantalla de Luna en las 52 tareas que §10.2 atribuía a `***` no se recupera, y no debe: abre con `***`
-  seguido de un carácter Unicode suelto y cierra en la misma línea del nodo. No es una valla equivocada, es una
-  respuesta rota.
-
-Lo que queda de los briefs de Luna con UI Lang (14 de 92) ya no es sintaxis: hijos que se nombran y no se definen,
-un nodo colgado de dos padres, `Stat` sin consulta o con un `campo` fuera del catálogo, un `Select` sin opciones y
-una respuesta que se niega con un límite de nodos inventado. Son decisiones de diseño, no tolerancias.
 
 ### 10.7 Nombres de acción y de campo con tildes, también en PACAI UI Lang (30 de noviembre de 2026)
 
@@ -1180,9 +954,3 @@ de los campos (`ui._normalizar_nodo`). En PACAI UI Lang la línea se validaba an
   cambio se pasa sin aviso, como en JSON.
 - El mismo nodo escrito en JSON y en UI Lang da el mismo `pacai.ui/1`
   (`test_nombres_de_accion_y_de_campo_con_tildes_se_leen_en_ascii_como_en_json`).
-
-**Medida, sin gastar:** las 1868 respuestas guardadas de UI Lang, vueltas a validar.
-
-- **1 pantalla más,** válida y exacta: Luna en los briefs pasa de 78/92 a 79/92 (85,9 %). Con Luna y Haiku juntos, los
-  briefs pasan de 149/184 (81,0 %) a 150/184 (81,5 %).
-- **Ninguna otra respuesta cambia:** las 1618 que ya valían dan los mismos nodos.
