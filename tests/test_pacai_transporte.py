@@ -923,6 +923,27 @@ async def test_ningun_mensaje_supera_max_message_bytes():
     c.comprobar()
 
 
+# Con 1024 bytes, la sesión entera ocupa unos 950, sin los resúmenes de los modos unos 500 y sin modos unos 250: una
+# carpeta más larga hace que no quepa lo primero, y luego tampoco lo segundo.
+@pytest.mark.parametrize('relleno, resumenes, modos', [(0, True, True), (300, False, True), (600, False, False)])
+def test_la_sesion_cabe_dejando_primero_los_resumenes_y_despues_los_modos(relleno, resumenes, modos):
+    from alfalfa.permisos.modos import catalogo
+    limite = 1024
+    c = Cliente()
+    c.saludar(limits={'max_message_bytes': limite})
+    c.drenar()
+    c.t.emit('sesion', id='s1', cwd='/proyecto' + 'x' * relleno, modelo='m', esfuerzo='medium', modo='auto',
+             modos=catalogo())
+    sesion, = c.drenar()
+    assert sesion['type'] == 'alfalfa.session' and sesion['payload']['id'] == 's1'
+    assert ('modes' in sesion['payload']) is modos
+    if modos:
+        assert [m['mode'] for m in sesion['payload']['modes']][0] == 'auto'
+        assert all(('summary' in m) is resumenes for m in sesion['payload']['modes'])
+    assert all(len(linea.encode()) <= limite for linea in c.salida.getvalue().splitlines())
+    c.comprobar()
+
+
 async def test_un_detalle_de_fallo_grande_no_reemplaza_el_cierre_de_la_ejecucion():
     c = Cliente()
     c.saludar(limits={'max_message_bytes': 1024})
