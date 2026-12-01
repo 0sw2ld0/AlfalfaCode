@@ -1,5 +1,4 @@
-En macOS, las órdenes salen a internet por un proxy que pregunta una vez por dominio: sólo esta orden, este dominio durante la sesión o siempre en este proyecto.
-El proyecto puede aprobar o bloquear dominios de antemano en .alfalfa/ajustes.json (red.dominios.permitidos y red.dominios.bloqueados).
-Una orden que falla por no tener red pide red dentro del sandbox, en vez de ofrecer salir de él.
-Las contraseñas y claves de las órdenes (PGPASSWORD=…, curl -u, --token…) se tachan antes de guardarlas en el historial y la transcripción.
-La hoja del indicador de contexto es ahora una alfalfa que crece con la sesión y vuelve a ser un brote al compactar.
+La respuesta del agente y su pantalla se dibujan mientras el modelo escribe, en vez de aparecer de golpe al final.
+Una pantalla que el modelo abre con ~~~, ::: o *** en vez de ```, o detrás de una frase, ya no se pierde ni deja su código en el chat.
+Un botón cuyo nombre de acción lleva tildes o eñes (añadir_gasto) ya no se pierde.
+Puedes eliminar todas las sesiones de una carpeta desde su menú.
