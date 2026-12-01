@@ -17,6 +17,7 @@ from alfalfa.compactacion import (
     MAX_TOKENS_USUARIO,
     PREFIJO,
     PROMPT,
+    RECORDAR,
     es_resumen,
     limite,
     recortar_medio,
@@ -166,7 +167,8 @@ def test_se_compacta_al_90_por_ciento_y_sigue_con_el_contexto_nuevo(tmp_path, mo
     # Después: instrucciones + mensajes reales del usuario + resumen; nada del historial antiguo.
     tercero = modelo.payloads[2]['messages']
     assert tercero[0]['role'] == 'system' and tercero[1] == {'role': 'user', 'content': 'Haz tres pasos.'}
-    assert tercero[2] == {'role': 'user', 'content': PREFIJO + '\nResumen: falta el paso 3.'}
+    # El agente tiene buscar_sesiones: el resumen le dice que lo de antes se puede buscar.
+    assert tercero[2] == {'role': 'user', 'content': PREFIJO + '\nResumen: falta el paso 3.\n\n' + RECORDAR}
     assert len(tercero) == 3 and not any(m['role'] == 'tool' for m in tercero)
     # El historial completo sigue en la sesión.
     estado = s.estado()
@@ -236,10 +238,10 @@ def test_segunda_compactacion_no_guarda_el_resumen_anterior_como_usuario(tmp_pat
     assert s.correr(modelo) == 0
     assert len(modelo.resumenes) == 2
     # El segundo resumen ve el primero dentro del contexto que resume…
-    assert any(m['content'] == PREFIJO + '\nPrimer resumen.' for m in modelo.resumenes[1]['messages'])
+    assert any(m['content'] == PREFIJO + '\nPrimer resumen.\n\n' + RECORDAR for m in modelo.resumenes[1]['messages'])
     # …pero el contexto nuevo sólo lleva el segundo, y el usuario sin resúmenes.
     final = modelo.payloads[-1]['messages']
-    assert [m['content'] for m in final if es_resumen(m['content'])] == [PREFIJO + '\nSegundo resumen.']
+    assert [m['content'] for m in final if es_resumen(m['content'])] == [PREFIJO + '\nSegundo resumen.\n\n' + RECORDAR]
     assert s.estado()['checkpoint']['usuario'] == ['Haz tres pasos.']
 
 

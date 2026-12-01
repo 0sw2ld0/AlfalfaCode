@@ -41,7 +41,7 @@ def _valor(accion):
 
 def test_cada_opcion_tiene_nombre_en_ingles_y_su_alias_en_espanol():
     pares = _pares()
-    assert len(pares) == 100
+    assert len(pares) == 102
     todas = {o for a in parser_de_la_orden()._actions for o in a.option_strings if o.startswith('--')}
     sueltas = {o for a in parser_de_la_orden()._actions
                if len([x for x in a.option_strings if x.startswith('--')]) == 1

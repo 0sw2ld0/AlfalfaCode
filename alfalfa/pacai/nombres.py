@@ -37,6 +37,7 @@ TIPOS = {
     'chats_ollama': 'ollama_chats', 'deshacer_vista': 'undo_preview', 'deshecho': 'undone', 'aprendido': 'learned',
     'habilidad': 'skill', 'memoria': 'memory', 'pendiente': 'pending_learning', 'volver': 'reverted',
     'espacio_sesiones': 'session_storage', 'sesiones_liberadas': 'sessions_freed',
+    'worktrees_sesiones': 'session_worktrees', 'worktree_quitado': 'worktree_removed',
 }
 
 # Campo v2 → campo de la extensión. Los que ya están en inglés (`argv`, `cwd`, `diff`, `id`…) no hacen falta.
@@ -49,6 +50,9 @@ CAMPOS = {
     'movidas': 'moved', 'saltadas': 'skipped_sessions', 'liberado': 'freed', 'totales': 'totals',
     'imagenes': 'images', 'en_uso': 'in_use', 'ultimo_uso': 'last_used', 'dias_sin_usar': 'days_unused',
     'vista_previa': 'preview', 'instantaneas': 'snapshots', 'indice': 'index',
+    # sesiones/worktrees.py (--session-worktrees)
+    'papel': 'relation', 'existe': 'exists', 'de_alfalfa': 'by_alfalfa', 'repositorio': 'repository',
+    'sin_sesion': 'no_session', 'encargo': 'job',
     # permisos/modos.py: catalogo() en el evento `sesion`
     'modos': 'modes', 'confirmar': 'confirm',
     'accion': 'action', 'actividad': 'activity', 'activo': 'active', 'actualizada': 'updated',

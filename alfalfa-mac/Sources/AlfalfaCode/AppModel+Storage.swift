@@ -1,7 +1,7 @@
 import AlfalfaKit
 import Foundation
 
-/// Ajustes ▸ Almacenamiento: `alfalfa --espacio-sesiones` y `alfalfa --liberar-sesiones`.
+/// Ajustes ▸ Almacenamiento: `alfalfa --espacio-sesiones`, `--liberar-sesiones` y `--worktrees-sesiones`.
 extension AppModel {
 
     // MARK: - Propiedades
@@ -20,6 +20,36 @@ extension AppModel {
             return (nil, "alfalfa no devolvió las sesiones guardadas.")
         case let .failure(error): return (nil, error.localizedDescription)
         }
+    }
+
+    /// Los worktrees de Git de las sesiones (`--worktrees-sesiones`): sólo se leen.
+    func sessionWorktrees() async -> (worktrees: SessionWorktrees?, error: String?) {
+        switch await storageQuery(["--worktrees-sesiones"]) {
+        case let .success(messages):
+            for case let .sessionWorktrees(worktrees) in messages { return (worktrees, nil) }
+            for case let .error(text) in messages { return (nil, text) }
+            return (nil, "alfalfa no devolvió los worktrees.")
+        case let .failure(error): return (nil, error.localizedDescription)
+        }
+    }
+
+    /// Quita un worktree de la lista (el usuario ya lo confirmó). El motor se niega si guarda trabajo.
+    func removeWorktree(_ path: String) async -> (removal: WorktreeRemoval?, error: String?) {
+        switch await storageQuery(["--quitar-worktree", path]) {
+        case let .success(messages):
+            for case let .worktreeRemoved(removal) in messages { return (removal, nil) }
+            for case let .error(text) in messages { return (nil, text) }
+            return (nil, "alfalfa no dijo si quitó el worktree.")
+        case let .failure(error): return (nil, error.localizedDescription)
+        }
+    }
+
+    /// Abre una sesión guardada por su id (desde Ajustes ▸ Almacenamiento). Devuelve false si ya no está.
+    @discardableResult
+    func resume(sessionID: String) -> Bool {
+        guard let summary = summaries.first(where: { $0.id == sessionID }) else { return false }
+        resume(summary)
+        return true
     }
 
     /// Mueve `ids` a la Papelera (el usuario ya lo confirmó en la app). Las abiertas se quitan antes;

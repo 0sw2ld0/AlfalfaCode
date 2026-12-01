@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from alfalfa.compactacion import PREFIJO, PROMPT, prompt_de
+from alfalfa.compactacion import PREFIJO, PROMPT, RECORDAR, prompt_de
 from alfalfa.permisos.denegacion import is_likely_sandbox_denied
 from alfalfa.proveedores.nativo.herramientas import argv_sin_comillas_de_shell
 from alfalfa.stdio import COMPACTAR, Transport, history
@@ -109,7 +109,8 @@ def test_compactar_entre_turnos_con_instrucciones_y_seguir(tmp_path, monkeypatch
         cliente.enviar(tipo='mensaje', texto='Sigue.')
         assert cliente.tipo('turno_terminado')['estado'] == 'completed'
         siguiente = cliente.peticiones()[-1]
-        assert siguiente[-2] == {'role': 'user', 'content': PREFIJO + '\nResumen: el usuario quiere tres pasos.'}
+        assert siguiente[-2] == {'role': 'user',
+                                 'content': PREFIJO + '\nResumen: el usuario quiere tres pasos.\n\n' + RECORDAR}
         assert siguiente[-1] == {'role': 'user', 'content': 'Sigue.'}
         assert not any(m['role'] == 'assistant' for m in siguiente)
         antes = len(cliente.peticiones())

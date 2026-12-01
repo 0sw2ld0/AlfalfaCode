@@ -827,6 +827,10 @@ public enum AlfalfaMessage: Equatable, Sendable {
     case sessionStorage(SessionStorage)
     /// `--liberar-sesiones … --si --json`: las sesiones que se movieron a la Papelera y las que no.
     case sessionsFreed(SessionsFreed)
+    /// `--worktrees-sesiones --json`: los worktrees de las sesiones, lo que ocupan y a qué sesión van.
+    case sessionWorktrees(SessionWorktrees)
+    /// `--quitar-worktree RUTA --json`: si se quitó o por qué se conserva.
+    case worktreeRemoved(WorktreeRemoval)
 
     /// Interpreta una línea. Devuelve nil si no es JSON, no es versión 2,
     /// el tipo se desconoce o faltan campos obligatorios.
@@ -1020,6 +1024,10 @@ public enum AlfalfaMessage: Equatable, Sendable {
             return SessionStorage(object).map(Self.sessionStorage)
         case "sesiones_liberadas":
             return SessionsFreed(object).map(Self.sessionsFreed)
+        case "worktrees_sesiones":
+            return SessionWorktrees(object).map(Self.sessionWorktrees)
+        case "worktree_quitado":
+            return WorktreeRemoval(object).map(Self.worktreeRemoved)
         case "sesion_cambiada":
             guard let id = text(object["id"]) else { return nil }
             if let from = text(object["continuada_de"]) { return .continued(id: id, from: from) }
