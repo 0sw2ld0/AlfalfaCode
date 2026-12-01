@@ -1116,8 +1116,13 @@ unos 5–6 s sin nada. Ahora, con el perfil `ui`, la respuesta del turno se pide
 - **Si se descarta** (reintento, corte por longitud, «Redirigir», un error, una respuesta vacía o repetida, una síntesis
   anticipada de la lluvia de ideas o el cierre del turno), `cerrar_parcial` cierra el mensaje y deja cada vista como
   estaba (una nueva, vacía), con una revisión mayor, y avisa con `alfalfa.partial_discarded`.
-- **Clientes.** La web de `docs/demos/pacai-ui` pinta cada `patch` al llegar. La app de Mac todavía junta los
-  `message_delta` y pinta en el `message_end`: sigue viendo la pantalla entera al final.
+- **Clientes.** La web de `docs/demos/pacai-ui` pinta cada `patch` al llegar. La app de Mac también, desde el
+  30 de noviembre de 2026: `PacaiClient` pasa cada `message_delta` de la ejecución principal como
+  `partialMessage` (el texto hasta ahora y los `patch` de ese trozo) y la conversación (`Timeline`) los pinta en
+  su sitio. El evento del `message_end` lleva el id del mensaje (`id_mensaje`) y sustituye lo pintado en vez de
+  añadir otra respuesta; una pantalla con `placement=latest` baja una sola vez por mensaje. Con
+  `alfalfa.partial_discarded`, la app quita el texto y las pantallas nuevas de ese mensaje (antes la respuesta
+  descartada se quedaba en el chat). Un subagente no sale a trozos.
 
 Medido con un modelo falso que escribe unos 12 caracteres cada 60 ms (una pantalla de tres restaurantes de ~1 KB): la
 frase sale a los ~1,8 s y las tarjetas van apareciendo una a una hasta los ~8 s, en vez de todo a la vez al final.

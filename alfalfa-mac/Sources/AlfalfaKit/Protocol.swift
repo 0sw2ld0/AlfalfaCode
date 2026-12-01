@@ -41,6 +41,23 @@ public struct AgentEvent: Equatable, Sendable {
     public var importNotice: ImportNotice? = nil
     /// Las pantallas que dibujó el agente en este mensaje (perfil `ui` de PACAI, `pantallas`), en orden.
     public var screens: [ScreenUpdate] = []
+    /// El id PACAI del mensaje (`id_mensaje`) si salió antes a trozos (`partialMessage`): la conversación sustituye
+    /// lo que pintó en vez de añadir otra respuesta. nil en `--stdio` v2 y en el historial.
+    public var messageID: String? = nil
+}
+
+/// Lo que lleva escrito el agente mientras escribe (PACAI, `message_delta` con el perfil `ui`): todo el texto hasta
+/// ahora y las pantallas (`patch`) que trae este trozo. La respuesta final llega como `event` con el mismo `id`.
+public struct PartialMessage: Equatable, Sendable {
+    public var id: String
+    public var text: String
+    public var screens: [ScreenUpdate]
+
+    public init(id: String, text: String, screens: [ScreenUpdate] = []) {
+        self.id = id
+        self.text = text
+        self.screens = screens
+    }
 }
 
 /// Una orden en segundo plano (`run_command` con `background`), como los background
@@ -786,6 +803,11 @@ public enum AlfalfaMessage: Equatable, Sendable {
     /// `quitado_de_cola`: respuesta a «Quitar» o «Editar» de un mensaje en cola. `removed` si se
     /// quitó; si no, `reason` es `entregado` (el modelo ya lo leyó) o `desconocido`.
     case unqueued(id: String, removed: Bool, reason: String?)
+    /// El agente va escribiendo una respuesta (PACAI con el perfil `ui` y un proveedor que trocea).
+    case partialMessage(PartialMessage)
+    /// `alfalfa.partial_discarded`: la respuesta que salía a trozos se descartó (reintento, corte, «Redirigir»…).
+    /// Su `message_end` ya llegó con la foto de cada pantalla como estaba; lo pintado de ese mensaje se quita.
+    case partialDiscarded(id: String)
     /// `alfalfa --memoria --json`: los tres almacenes de memoria y los ajustes de aprendizaje.
     case memory(MemoryState)
     case browserSiteSettings(BrowserSiteSettingsState)
@@ -1050,7 +1072,7 @@ public enum AlfalfaMessage: Equatable, Sendable {
                           compaction: compaction(row["compactacion"]), tool: ToolInfo.parse(row["herramienta"]),
                           undo: UndoStep.parse(row["deshacer"], text: text), queueID: Self.text(row["id_cola"]),
                           importNotice: role == "system" ? ImportNotice.parse(row["importadas"], text: text) : nil,
-                          screens: ScreenUpdate.list(row["pantallas"]))
+                          screens: ScreenUpdate.list(row["pantallas"]), messageID: Self.text(row["id_mensaje"]))
     }
 
     /// Sólo los booleanos JSON: NSNumber también convertiría 0 y 1.

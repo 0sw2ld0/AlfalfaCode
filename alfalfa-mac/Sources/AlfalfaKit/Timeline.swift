@@ -282,6 +282,16 @@ public struct Timeline: Equatable, Sendable {
     private var counter = 0
     /// Por pantalla del perfil `ui`, el id del elemento que se puede usar.
     private var liveScreens: [String: Int] = [:]
+    /// Lo que pintó cada respuesta que llega a trozos (`partialMessage`), por id del mensaje. Sigue aquí tras su
+    /// evento final hasta que acaba el turno: el aviso de descarte llega justo después.
+    private var partials: [String: PartialDrawing] = [:]
+
+    private struct PartialDrawing: Equatable {
+        var agent: Int?
+        var created: [Int] = []
+        var touched: Set<String> = []
+        var finished = false
+    }
 
     public init() {}
 
@@ -589,6 +599,8 @@ public struct Timeline: Equatable, Sendable {
             }
             if status == .starting { status = .working }
         case let .event(event): apply(event)
+        case let .partialMessage(partial): drawPartial(partial)
+        case let .partialDiscarded(id): discardPartial(id)
         case let .permission(request):
             items.append(.permission(id: nextID(), request: request, state: .pending))
             status = .waitingPermission
@@ -613,6 +625,7 @@ public struct Timeline: Equatable, Sendable {
             reject(rejection)
         case let .turnFinished(outcome):
             runningPermission = nil
+            partials = [:]                            // ya no llega ningún aviso de descarte de este turno
             compacting = false
             keepingAwake = false
             preparingUndo = nil
@@ -714,6 +727,52 @@ public struct Timeline: Equatable, Sendable {
         }
     }
 
+    // MARK: - Respuesta a trozos
+
+    /// Un trozo de la respuesta: su texto entero hasta ahora, en el mismo elemento, y sus pantallas debajo.
+    private mutating func drawPartial(_ partial: PartialMessage) {
+        var drawing = partials[partial.id] ?? PartialDrawing()
+        guard !drawing.finished else { return }
+        setPartialText(partial.text, in: &drawing, time: nil)
+        drawing.created += ScreenTimeline.apply(partial.screens, to: &items, live: &liveScreens, counter: &counter,
+                                                touched: &drawing.touched)
+        partials[partial.id] = drawing
+        if status == .idle || status == .blocked || status == .starting { status = .working }
+    }
+
+    /// La respuesta final: el texto completo y la foto de cada pantalla, sin repetir lo que ya se ve.
+    private mutating func finishPartial(_ key: String, _ event: AgentEvent) {
+        guard var drawing = partials[key] else { return }
+        setPartialText(event.text, in: &drawing, time: event.time)
+        drawing.created += ScreenTimeline.apply(event.screens, to: &items, live: &liveScreens, counter: &counter,
+                                                touched: &drawing.touched)
+        drawing.finished = true
+        partials[key] = drawing
+        if status == .idle || status == .blocked || status == .starting { status = .working }
+    }
+
+    private mutating func setPartialText(_ text: String, in drawing: inout PartialDrawing, time: Double?) {
+        let empty = text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        if let id = drawing.agent, let index = items.firstIndex(where: { $0.id == id }) {
+            items[index] = .agent(id: id, text: text)
+        } else if !empty {
+            let id = nextID()
+            items.append(.agent(id: id, text: text))
+            drawing.agent = id
+        }
+        if let id = drawing.agent, let time, time > 0 { agentTimes[id] = time }
+    }
+
+    /// La respuesta que salía a trozos se descartó: fuera su texto y las pantallas que creó. Las que ya existían
+    /// vuelven a como estaban con la foto de su `message_end`, que llegó antes que el aviso.
+    private mutating func discardPartial(_ key: String) {
+        guard let drawing = partials.removeValue(forKey: key) else { return }
+        let gone = Set(drawing.created + (drawing.agent.map { [$0] } ?? []))
+        items.removeAll { gone.contains($0.id) }
+        liveScreens = liveScreens.filter { !gone.contains($0.value) }
+        if let id = drawing.agent { agentTimes[id] = nil }
+    }
+
     private mutating func apply(_ event: AgentEvent) {
         if let undo = event.undo {
             addUndo(undo)
@@ -772,6 +831,11 @@ public struct Timeline: Equatable, Sendable {
             if let turn = event.turn { userTurns[id] = turn }
             if status == .idle || status == .blocked { status = .working }
         case "agent", "assistant":
+            // La respuesta final de una que salió a trozos: sustituye lo que se pintó, en su sitio.
+            if let key = event.messageID, partials[key] != nil {
+                finishPartial(key, event)
+                return
+            }
             // La misma respuesta dos veces seguidas (sesiones guardadas por motores anteriores,
             // cuando el modelo la repetía tras recordarle una operación sin resolver): una basta.
             if case let .agent(_, previous)? = items.last, previous == event.text { return }

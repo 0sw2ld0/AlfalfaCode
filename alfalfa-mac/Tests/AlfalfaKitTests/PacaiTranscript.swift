@@ -74,7 +74,18 @@ struct PacaiTranscript {
     /// cambiado por su orden de aparición, porque cada pasada tiene los suyos.
     static func normalized(_ events: [AlfalfaMessage]) -> [String] {
         var names: [String: String] = [:]
-        return events.map { event in
+        // La respuesta a trozos es sólo de PACAI (v2 no la tiene): el trozo en vivo y el id del mensaje que lo
+        // enlaza con el evento final no se comparan.
+        let comparable = events.compactMap { event -> AlfalfaMessage? in
+            switch event {
+            case .partialMessage: return nil
+            case var .event(agent) where agent.messageID != nil:
+                agent.messageID = nil
+                return .event(agent)
+            default: return event
+            }
+        }
+        return comparable.map { event in
             var text = String(describing: event)
             for pattern in [#"\b(time|since|until|date): (Optional\()?[0-9.e+-]+"#] {
                 text = text.replacingOccurrences(of: pattern, with: "$1: 0", options: .regularExpression)

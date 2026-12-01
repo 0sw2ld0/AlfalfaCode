@@ -52,6 +52,8 @@ public final class PacaiClient: @unchecked Sendable {
         var turn: Any?
         /// Los bloques `pacai.ui/1` del mensaje (perfil `ui`), en orden: salen con su texto en `pantallas`.
         var screens: [[String: Any]] = []
+        /// Salió algo a trozos (`partialMessage`): el evento final lleva el id del mensaje.
+        var live = false
     }
 
     // MARK: - Constantes
@@ -216,10 +218,18 @@ public final class PacaiClient: @unchecked Sendable {
                                        time: time, turn: (payload["alfalfa"] as? [String: Any])?["turn"])
             return []
         case "message_delta":
-            guard let key = payload["message_id"] as? String else { return [] }
-            messages[key]?.text += Self.text(of: payload["blocks"])
-            messages[key]?.screens += ScreenUpdate.blocks(payload["blocks"])
-            return []
+            guard let key = payload["message_id"] as? String, var open = messages[key] else { return [] }
+            let text = Self.text(of: payload["blocks"])
+            let screens = ScreenUpdate.blocks(payload["blocks"])
+            open.text += text
+            open.screens += screens
+            // Con el perfil `ui` y un proveedor que trocea, el motor manda la respuesta según la escribe el modelo:
+            // la conversación la pinta ya. Un subagente o el usuario no salen a trozos.
+            let shows = open.role == "assistant" && subruns[open.run] == nil && (!text.isEmpty || !screens.isEmpty)
+            open.live = open.live || shows
+            messages[key] = open
+            guard shows else { return [] }
+            return [.partialMessage(PartialMessage(id: key, text: open.text, screens: ScreenUpdate.list(screens)))]
         default:
             guard let key = payload["message_id"] as? String, var open = messages.removeValue(forKey: key) else {
                 return []
@@ -234,6 +244,7 @@ public final class PacaiClient: @unchecked Sendable {
             var event: [String: Any] = ["rol": role, "texto": open.text, "hora": open.time]
             event["turno"] = open.turn
             if !open.screens.isEmpty { event["pantallas"] = open.screens }
+            if open.live { event["id_mensaje"] = key }
             event.merge(messageFields.removeValue(forKey: key) ?? [:]) { current, _ in current }
             return decoded(PacaiExtension.agentEvent(event))
         }
@@ -332,6 +343,9 @@ public final class PacaiClient: @unchecked Sendable {
         if name == "closing", let run = payload["run_id"] as? String {
             closings[run] = payload                       // sale con el `run_finished` de su ejecución
             return []
+        }
+        if name == "partial_discarded" {
+            return (payload["message_id"] as? String).map { [.partialDiscarded(id: $0)] } ?? []
         }
         return decoded(PacaiExtension.event(name, payload: payload, time: time))
     }
