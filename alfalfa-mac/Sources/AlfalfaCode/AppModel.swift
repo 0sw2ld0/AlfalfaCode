@@ -889,14 +889,14 @@ enum CodeActionsShell {
 
 extension AppModel {
     /// «Nueva sesión» de una tarjeta de `propose_session`, como en Claude Code: empieza el encargo en
-    /// la misma carpeta, con el modelo y el esfuerzo de la sesión que la propuso. Si usaba Turbo,
+    /// la misma carpeta, con el modelo y el esfuerzo elegidos en la hoja. Si usaba Turbo,
     /// la nueva empieza con el modo por defecto. Sale en la barra lateral sin cambiar de pantalla.
     /// Va aquí porque `live` sólo se cambia desde este archivo.
     @discardableResult
-    func startProposed(_ proposal: SessionProposal, from parent: LiveSession) -> Bool {
+    func startProposed(_ proposal: SessionProposal, from parent: LiveSession, model: String, effort: String) -> Bool {
         guard let launcher else { return false }
-        let session = LiveSession(cwd: parent.cwd, title: proposal.title, resumeID: nil, model: parent.model,
-                                  effort: parent.effort, readOnly: parent.readOnly,
+        let session = LiveSession(cwd: parent.cwd, title: proposal.title, resumeID: nil, model: model,
+                                  effort: effort, readOnly: parent.readOnly,
                                   mode: parent.mode == PermissionMode.turbo.rawValue ? defaultMode.rawValue : parent.mode)
         session.parentSessionID = parent.sessionID
         session.onChange = { [weak self] in self?.objectWillChange.send() }
