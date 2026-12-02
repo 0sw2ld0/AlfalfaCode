@@ -1,0 +1,750 @@
+{
+ "escenario": "redirigir",
+ "stdio": {
+  "pasos": [
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "sesion",
+     "id": "c33ab2b38154442b",
+     "cwd": "/proyecto",
+     "modelo": "deepseek-v4.1-flash:cloud",
+     "esfuerzo": "medium",
+     "modo": "auto",
+     "contexto": "ahorro",
+     "tokens": 0
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "despierto",
+     "activo": true
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "contexto",
+     "tokens": 2,
+     "limite": 1048576,
+     "desglose": {
+      "sistema": 0,
+      "herramientas": 2,
+      "mcp": 0,
+      "mensajes": 0,
+      "complementos": 0
+     },
+     "estimado": 41,
+     "umbral": 943718,
+     "memoria": []
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "uso_sesion",
+     "tokens": 3
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "Inicio run_command · {'argv': ['sleep', '3'], 'purpose': 'Esperar'}",
+     "hora": 1795539741.944674,
+     "turno": "0e613c8998c747bc",
+     "herramienta": {
+      "nombre": "run_command",
+      "fase": "inicio",
+      "descripcion": "Esperar",
+      "en_curso": "Esperando",
+      "orden": "sleep 3"
+     }
+    }
+   },
+   {
+    "orden": {
+     "tipo": "message",
+     "text": "mira esto ya",
+     "id": "cola-cinco-0005"
+    },
+    "enviado": [
+     {
+      "tipo": "mensaje",
+      "texto": "mira esto ya",
+      "id": "cola-cinco-0005"
+     }
+    ]
+   },
+   {
+    "orden": {
+     "tipo": "redirect"
+    },
+    "enviado": [
+     {
+      "tipo": "redirigir"
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "run_command\n{\"exit_code\": 0, \"output\": \"\", \"truncated\": false, \"output_storage_truncated\": false, \"execution_complete\": true, \"sandbox\": \"seatbelt\", \"intento\": \"026fba2f1c0e4a8e\", \"permisos\": [], \"red\": false, \"argv\": [\"sleep\", \"3\"], \"cwd\": \"/proyecto\", \"purpose\": \"Esperar\", \"classification\": {\"status\": \"passed\", \"disposition\": \"pass\", \"cause\": \"exit_zero\", \"message\": \"La operación terminó con código 0.\"}, \"operation_id\": \"operation-000001\"}",
+     "hora": 1795539745.031713,
+     "turno": "0e613c8998c747bc",
+     "herramienta": {
+      "nombre": "run_command",
+      "fase": "fin",
+      "codigo": 0,
+      "clasificacion": {
+       "disposition": "pass",
+       "status": "passed"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "user",
+     "texto": "mira esto ya",
+     "hora": 1795539745.0368,
+     "id_cola": "cola-cinco-0005",
+     "turno": "0e613c8998c747bc"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "contexto",
+     "tokens": 2,
+     "limite": 1048576,
+     "desglose": {
+      "sistema": 0,
+      "herramientas": 2,
+      "mcp": 0,
+      "mensajes": 0,
+      "complementos": 0
+     },
+     "estimado": 17,
+     "umbral": 943718,
+     "memoria": []
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "uso_sesion",
+     "tokens": 6
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "agent",
+     "texto": "Hecho: mira esto ya",
+     "hora": 1795539745.041955,
+     "turno": "0e613c8998c747bc"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "despierto",
+     "activo": false
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "turno_terminado",
+     "estado": "completed",
+     "resumen": "Hecho: mira esto ya",
+     "codigo_salida": 0,
+     "tokens": 6,
+     "turno": "0e613c8998c747bc",
+     "tokens_turno": 6
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "fin",
+     "estado": "completed",
+     "resumen": "Hecho: mira esto ya",
+     "codigo_salida": 0,
+     "tokens": 6
+    }
+   }
+  ],
+  "salida": 0
+ },
+ "pacai": {
+  "pasos": [
+   {
+    "apertura": {
+     "task": "Haz una orden-lenta"
+    },
+    "enviado": [
+     {
+      "pacai": "0.3",
+      "id": "c_0000000000000001",
+      "type": "hello",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 1,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "versions": [
+        "0.3"
+       ],
+       "profiles": [
+        "work",
+        "ui"
+       ],
+       "extensions": [
+        "alfalfa"
+       ],
+       "client_tools": [
+        {
+         "name": "browser",
+         "description": "El navegador propio de la app de Mac",
+         "input_schema": {
+          "type": "object"
+         }
+        }
+       ],
+       "render": {
+        "ui": {
+         "version": "1",
+         "catalog": "base",
+         "actions": [
+          "send",
+          "set",
+          "open_url"
+         ],
+         "limits": {
+          "max_nodes": 300,
+          "max_depth": 12
+         }
+        }
+       }
+      }
+     },
+     {
+      "pacai": "0.3",
+      "id": "c_0000000000000002",
+      "type": "input",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 2,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "blocks": [
+        {
+         "type": "text",
+         "text": "Haz una orden-lenta"
+        }
+       ],
+       "alfalfa": {
+        "echo": false
+       }
+      }
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_96b98c618a4a554b",
+     "type": "hello",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 1,
+     "time": "2026-11-24T17:02:25.467Z",
+     "payload": {
+      "versions": [
+       "0.3"
+      ],
+      "profiles": [
+       "work",
+       "ui"
+      ],
+      "extensions": [
+       "alfalfa"
+      ],
+      "implementation": {
+       "name": "alfalfa",
+       "version": "0.99.28"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_c4d91204e8210d96",
+     "type": "session_started",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 2,
+     "time": "2026-11-24T17:02:25.467Z",
+     "payload": {
+      "version": "0.3",
+      "profiles": [
+       "work",
+       "ui"
+      ],
+      "extensions": [
+       "alfalfa"
+      ],
+      "agent": {
+       "name": "alfalfa",
+       "version": "0.99.28"
+      }
+     },
+     "reply_to": "c_0000000000000001"
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_94aab97f46312dc8",
+     "type": "alfalfa.session",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 3,
+     "time": "2026-11-24T17:02:25.468Z",
+     "payload": {
+      "id": "83a04861bc5c4010",
+      "cwd": "/proyecto",
+      "model": "deepseek-v4.1-flash:cloud",
+      "effort": "medium",
+      "mode": "auto",
+      "context": "saving",
+      "tokens": 0
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_e1b8d7d9638deeda",
+     "type": "run_started",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 4,
+     "time": "2026-11-24T17:02:25.474Z",
+     "payload": {
+      "input_id": "c_0000000000000002"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_aa0d8e53a397d68f",
+     "type": "alfalfa.awake",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 5,
+     "time": "2026-11-24T17:02:25.482Z",
+     "payload": {
+      "active": true
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_36df4d32b25cd755",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 6,
+     "time": "2026-11-24T17:02:25.534Z",
+     "payload": {
+      "run_id": "m_e1b8d7d9638deeda",
+      "context_tokens": 2,
+      "context_limit": 1048576
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_51509757510de7f9",
+     "type": "alfalfa.context",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 7,
+     "time": "2026-11-24T17:02:25.534Z",
+     "payload": {
+      "tokens": 2,
+      "limit": 1048576,
+      "breakdown": {
+       "system": 0,
+       "tools": 1,
+       "mcp": 0,
+       "messages": 0,
+       "plugins": 0
+      },
+      "estimated": 41,
+      "threshold": 943718,
+      "memory": []
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_95ce32eaec1fa8db",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 8,
+     "time": "2026-11-24T17:02:25.534Z",
+     "payload": {
+      "alfalfa": {
+       "total_tokens": 3
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_d8f8bdedbc6cce25",
+     "type": "tool_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 9,
+     "time": "2026-11-24T17:02:25.538Z",
+     "payload": {
+      "run_id": "m_e1b8d7d9638deeda",
+      "name": "run_command",
+      "arguments": {
+       "argv": [
+        "sleep",
+        "3"
+       ],
+       "purpose": "Esperar"
+      },
+      "side": "agent",
+      "title": "Esperar",
+      "alfalfa": {
+       "text": "Inicio run_command · {'argv': ['sleep', '3'], 'purpose': 'Esperar'}",
+       "tool": {
+        "name": "run_command",
+        "phase": "start",
+        "description": "Esperar",
+        "ongoing": "Esperando",
+        "command": "sleep 3"
+       },
+       "turn": "531f4a271afe4b74"
+      }
+     }
+    }
+   },
+   {
+    "orden": {
+     "tipo": "message",
+     "text": "mira esto ya",
+     "id": "cola-cinco-0005"
+    },
+    "enviado": [
+     {
+      "pacai": "0.3",
+      "id": "cola-cinco-0005",
+      "type": "input",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 3,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "blocks": [
+        {
+         "type": "text",
+         "text": "mira esto ya"
+        }
+       ],
+       "mode": "steer",
+       "run_id": "m_e1b8d7d9638deeda",
+       "alfalfa": {
+        "redirect": false
+       }
+      }
+     }
+    ]
+   },
+   {
+    "orden": {
+     "tipo": "redirect"
+    },
+    "enviado": [
+     {
+      "pacai": "0.3",
+      "id": "c_0000000000000004",
+      "type": "alfalfa.redirect",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 4,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {}
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_ee1584313fae0ef2",
+     "type": "tool_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 10,
+     "time": "2026-11-24T17:02:28.599Z",
+     "payload": {
+      "tool_call_id": "m_d8f8bdedbc6cce25",
+      "status": "success",
+      "output": [
+       {
+        "type": "text",
+        "text": "{\"exit_code\": 0, \"output\": \"\", \"truncated\": false, \"output_storage_truncated\": false, \"execution_complete\": true, \"sandbox\": \"seatbelt\", \"intento\": \"7c927928056a480a\", \"permisos\": [], \"red\": false, \"argv\": [\"sleep\", \"3\"], \"cwd\": \"/proyecto\", \"purpose\": \"Esperar\", \"classification\": {\"status\": \"passed\", \"disposition\": \"pass\", \"cause\": \"exit_zero\", \"message\": \"La operación terminó con código 0.\"}, \"operation_id\": \"operation-000001\"}"
+       }
+      ],
+      "alfalfa": {
+       "tool": {
+        "name": "run_command",
+        "phase": "end",
+        "code": 0,
+        "classification": {
+         "disposition": "pass",
+         "status": "passed"
+        }
+       },
+       "turn": "531f4a271afe4b74"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_8b10e79c03eeb4bb",
+     "type": "alfalfa.user_message",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 11,
+     "time": "2026-11-24T17:02:28.604Z",
+     "payload": {
+      "text": "mira esto ya",
+      "input_id": "cola-cinco-0005",
+      "turn": "531f4a271afe4b74"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_de858dd85a1b5fc5",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 12,
+     "time": "2026-11-24T17:02:28.606Z",
+     "payload": {
+      "run_id": "m_e1b8d7d9638deeda",
+      "context_tokens": 2,
+      "context_limit": 1048576
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_e445065c4658a35b",
+     "type": "alfalfa.context",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 13,
+     "time": "2026-11-24T17:02:28.606Z",
+     "payload": {
+      "tokens": 2,
+      "limit": 1048576,
+      "breakdown": {
+       "system": 0,
+       "tools": 1,
+       "mcp": 0,
+       "messages": 0,
+       "plugins": 0
+      },
+      "estimated": 17,
+      "threshold": 943718,
+      "memory": []
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_764c9d211ebcbfa7",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 14,
+     "time": "2026-11-24T17:02:28.607Z",
+     "payload": {
+      "alfalfa": {
+       "total_tokens": 6
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_773b8f7dca6a2cda",
+     "type": "message_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 15,
+     "time": "2026-11-24T17:02:28.608Z",
+     "payload": {
+      "run_id": "m_e1b8d7d9638deeda",
+      "role": "assistant",
+      "alfalfa": {
+       "turn": "531f4a271afe4b74"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_28fc8f1e123dbb1e",
+     "type": "message_delta",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 16,
+     "time": "2026-11-24T17:02:28.608Z",
+     "payload": {
+      "message_id": "m_773b8f7dca6a2cda",
+      "blocks": [
+       {
+        "type": "text",
+        "text": "Hecho: mira esto ya"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_af7b639f82e679f7",
+     "type": "message_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 17,
+     "time": "2026-11-24T17:02:28.608Z",
+     "payload": {
+      "message_id": "m_773b8f7dca6a2cda"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_fd8e1ceda006fbf7",
+     "type": "alfalfa.awake",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 18,
+     "time": "2026-11-24T17:02:28.628Z",
+     "payload": {
+      "active": false
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_930af6ebb72ae3af",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 19,
+     "time": "2026-11-24T17:02:28.628Z",
+     "payload": {
+      "run_id": "m_e1b8d7d9638deeda",
+      "alfalfa": {
+       "turn_tokens": 6
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_27b4da885a3d19af",
+     "type": "alfalfa.closing",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 20,
+     "time": "2026-11-24T17:02:28.628Z",
+     "payload": {
+      "run_id": "m_e1b8d7d9638deeda",
+      "status": "completed",
+      "summary": "Hecho: mira esto ya",
+      "exit_code": 0,
+      "tokens": 6,
+      "turn": "531f4a271afe4b74",
+      "turn_tokens": 6
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_28ecd817c5800014",
+     "type": "run_finished",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 21,
+     "time": "2026-11-24T17:02:28.628Z",
+     "payload": {
+      "run_id": "m_e1b8d7d9638deeda",
+      "outcome": "success"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_319cbf60f59c8877",
+     "type": "close",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 22,
+     "time": "2026-11-24T17:02:28.634Z",
+     "payload": {
+      "reason": "Hecho: mira esto ya",
+      "alfalfa": {
+       "status": "completed",
+       "summary": "Hecho: mira esto ya",
+       "exit_code": 0,
+       "tokens": 6
+      }
+     }
+    }
+   }
+  ],
+  "salida": 0
+ }
+}

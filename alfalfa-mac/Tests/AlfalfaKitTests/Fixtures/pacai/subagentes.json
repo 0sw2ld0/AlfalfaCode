@@ -1,0 +1,1004 @@
+{
+ "escenario": "subagentes",
+ "stdio": {
+  "pasos": [
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "sesion",
+     "id": "8eaa83ad65cc47fe",
+     "cwd": "/proyecto",
+     "modelo": "deepseek-v4.1-flash:cloud",
+     "esfuerzo": "medium",
+     "modo": "auto",
+     "contexto": "ahorro",
+     "tokens": 0
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "despierto",
+     "activo": true
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "contexto",
+     "tokens": 2,
+     "limite": 1048576,
+     "desglose": {
+      "sistema": 0,
+      "herramientas": 2,
+      "mcp": 0,
+      "mensajes": 0,
+      "complementos": 0
+     },
+     "estimado": 51,
+     "umbral": 943718,
+     "memoria": []
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "uso_sesion",
+     "tokens": 3
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "Inicio spawn_agent · {'message': 'Revisa el README', 'description': 'Revisor', 'agent_type': 'explorador'}",
+     "hora": 1795539749.0717912,
+     "turno": "9d99d8306820423e",
+     "herramienta": {
+      "nombre": "spawn_agent",
+      "fase": "inicio",
+      "descripcion": "Encargar a un subagente: Revisor",
+      "en_curso": "Encargando a un subagente: Revisor"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "system",
+     "texto": "Subagente a1 (explorador, deepseek-v4.1-flash:cloud) empezó: Revisor",
+     "hora": 1795539749.074751,
+     "turno": "9d99d8306820423e"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "subagentes",
+     "subagentes": [
+      {
+       "id": "a1",
+       "nombre": "Revisor",
+       "tipo": "explorador",
+       "estado": "trabajando",
+       "modelo": "deepseek-v4.1-flash:cloud",
+       "desde": 1795539749.073893,
+       "hasta": null,
+       "actividad": "",
+       "pasos": 0,
+       "informe": "",
+       "error": ""
+      }
+     ]
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "subagente_evento",
+     "agente": "a1",
+     "rol": "agent",
+     "texto": "Informe del subagente",
+     "hora": 1795539749.1109939
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "subagentes",
+     "subagentes": [
+      {
+       "id": "a1",
+       "nombre": "Revisor",
+       "tipo": "explorador",
+       "estado": "trabajando",
+       "modelo": "deepseek-v4.1-flash:cloud",
+       "desde": 1795539749.073893,
+       "hasta": null,
+       "actividad": "Informe del subagente",
+       "pasos": 0,
+       "informe": "",
+       "error": ""
+      }
+     ]
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "system",
+     "texto": "Subagente a1 «Revisor» terminado: Informe del subagente",
+     "hora": 1795539749.127383,
+     "turno": "9d99d8306820423e"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "subagentes",
+     "subagentes": [
+      {
+       "id": "a1",
+       "nombre": "Revisor",
+       "tipo": "explorador",
+       "estado": "terminado",
+       "modelo": "deepseek-v4.1-flash:cloud",
+       "desde": 1795539749.073893,
+       "hasta": 1795539749.1240928,
+       "actividad": "",
+       "pasos": 0,
+       "informe": "Informe del subagente",
+       "error": ""
+      }
+     ]
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "spawn_agent\n{\"agent\": \"a1\", \"name\": \"Revisor\", \"type\": \"explorador\", \"status\": \"terminado\", \"result\": \"Informe del subagente\"}",
+     "hora": 1795539749.132242,
+     "turno": "9d99d8306820423e",
+     "herramienta": {
+      "nombre": "spawn_agent",
+      "fase": "fin"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "contexto",
+     "tokens": 2,
+     "limite": 1048576,
+     "desglose": {
+      "sistema": 0,
+      "herramientas": 2,
+      "mcp": 0,
+      "mensajes": 0,
+      "complementos": 0
+     },
+     "estimado": 18,
+     "umbral": 943718,
+     "memoria": []
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "uso_sesion",
+     "tokens": 6
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "agent",
+     "texto": "Hecho: Lanza un subagente",
+     "hora": 1795539749.141495,
+     "turno": "9d99d8306820423e"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "despierto",
+     "activo": false
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "turno_terminado",
+     "estado": "completed",
+     "resumen": "Hecho: Lanza un subagente",
+     "codigo_salida": 0,
+     "tokens": 6,
+     "turno": "9d99d8306820423e",
+     "tokens_turno": 6
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "fin",
+     "estado": "completed",
+     "resumen": "Hecho: Lanza un subagente",
+     "codigo_salida": 0,
+     "tokens": 6
+    }
+   }
+  ],
+  "salida": 0
+ },
+ "pacai": {
+  "pasos": [
+   {
+    "apertura": {
+     "task": "Lanza un subagente"
+    },
+    "enviado": [
+     {
+      "pacai": "0.3",
+      "id": "c_0000000000000001",
+      "type": "hello",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 1,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "versions": [
+        "0.3"
+       ],
+       "profiles": [
+        "work",
+        "ui"
+       ],
+       "extensions": [
+        "alfalfa"
+       ],
+       "client_tools": [
+        {
+         "name": "browser",
+         "description": "El navegador propio de la app de Mac",
+         "input_schema": {
+          "type": "object"
+         }
+        }
+       ],
+       "render": {
+        "ui": {
+         "version": "1",
+         "catalog": "base",
+         "actions": [
+          "send",
+          "set",
+          "open_url"
+         ],
+         "limits": {
+          "max_nodes": 300,
+          "max_depth": 12
+         }
+        }
+       }
+      }
+     },
+     {
+      "pacai": "0.3",
+      "id": "c_0000000000000002",
+      "type": "input",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 2,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "blocks": [
+        {
+         "type": "text",
+         "text": "Lanza un subagente"
+        }
+       ],
+       "alfalfa": {
+        "echo": false
+       }
+      }
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_9e5e67f6f48085c6",
+     "type": "hello",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 1,
+     "time": "2026-11-24T17:02:30.555Z",
+     "payload": {
+      "versions": [
+       "0.3"
+      ],
+      "profiles": [
+       "work",
+       "ui"
+      ],
+      "extensions": [
+       "alfalfa"
+      ],
+      "implementation": {
+       "name": "alfalfa",
+       "version": "0.99.28"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_fcf3e0ccf0826b17",
+     "type": "session_started",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 2,
+     "time": "2026-11-24T17:02:30.555Z",
+     "payload": {
+      "version": "0.3",
+      "profiles": [
+       "work",
+       "ui"
+      ],
+      "extensions": [
+       "alfalfa"
+      ],
+      "agent": {
+       "name": "alfalfa",
+       "version": "0.99.28"
+      }
+     },
+     "reply_to": "c_0000000000000001"
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_eddc14597c488fcb",
+     "type": "alfalfa.session",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 3,
+     "time": "2026-11-24T17:02:30.555Z",
+     "payload": {
+      "id": "571c728d75454ccf",
+      "cwd": "/proyecto",
+      "model": "deepseek-v4.1-flash:cloud",
+      "effort": "medium",
+      "mode": "auto",
+      "context": "saving",
+      "tokens": 0
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_02b11ab695ea5b75",
+     "type": "run_started",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 4,
+     "time": "2026-11-24T17:02:30.562Z",
+     "payload": {
+      "input_id": "c_0000000000000002"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_a51758ddfbf6d568",
+     "type": "alfalfa.awake",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 5,
+     "time": "2026-11-24T17:02:30.570Z",
+     "payload": {
+      "active": true
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_0cd4f7b561158b28",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 6,
+     "time": "2026-11-24T17:02:30.621Z",
+     "payload": {
+      "run_id": "m_02b11ab695ea5b75",
+      "context_tokens": 2,
+      "context_limit": 1048576
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_d3d5556726b2cc15",
+     "type": "alfalfa.context",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 7,
+     "time": "2026-11-24T17:02:30.621Z",
+     "payload": {
+      "tokens": 2,
+      "limit": 1048576,
+      "breakdown": {
+       "system": 0,
+       "tools": 1,
+       "mcp": 0,
+       "messages": 0,
+       "plugins": 0
+      },
+      "estimated": 51,
+      "threshold": 943718,
+      "memory": []
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_09de68dd2a56a389",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 8,
+     "time": "2026-11-24T17:02:30.621Z",
+     "payload": {
+      "alfalfa": {
+       "total_tokens": 3
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_6c7229efdade3252",
+     "type": "tool_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 9,
+     "time": "2026-11-24T17:02:30.625Z",
+     "payload": {
+      "run_id": "m_02b11ab695ea5b75",
+      "name": "spawn_agent",
+      "arguments": {
+       "message": "Revisa el README",
+       "description": "Revisor",
+       "agent_type": "explorador"
+      },
+      "side": "agent",
+      "title": "Encargar a un subagente: Revisor",
+      "alfalfa": {
+       "text": "Inicio spawn_agent · {'message': 'Revisa el README', 'description': 'Revisor', 'agent_type': 'explorador'}",
+       "tool": {
+        "name": "spawn_agent",
+        "phase": "start",
+        "description": "Encargar a un subagente: Revisor",
+        "ongoing": "Encargando a un subagente: Revisor"
+       },
+       "turn": "d62f5e78148c422b"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_68d2c52001758a72",
+     "type": "message_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 10,
+     "time": "2026-11-24T17:02:30.628Z",
+     "payload": {
+      "run_id": "m_02b11ab695ea5b75",
+      "role": "system",
+      "alfalfa": {
+       "turn": "d62f5e78148c422b"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_7bf44d32e2d57469",
+     "type": "message_delta",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 11,
+     "time": "2026-11-24T17:02:30.628Z",
+     "payload": {
+      "message_id": "m_68d2c52001758a72",
+      "blocks": [
+       {
+        "type": "text",
+        "text": "Subagente a1 (explorador, deepseek-v4.1-flash:cloud) empezó: Revisor"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_74dba0db817352d6",
+     "type": "message_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 12,
+     "time": "2026-11-24T17:02:30.628Z",
+     "payload": {
+      "message_id": "m_68d2c52001758a72"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_399c614996758e23",
+     "type": "run_started",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 13,
+     "time": "2026-11-24T17:02:30.629Z",
+     "payload": {
+      "parent_run_id": "m_02b11ab695ea5b75",
+      "agent": {
+       "name": "explorador",
+       "description": "Revisor"
+      },
+      "tool_call_id": "m_6c7229efdade3252",
+      "alfalfa": {
+       "agent": "a1"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_ed20d5dc692ff421",
+     "type": "alfalfa.subagents",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 14,
+     "time": "2026-11-24T17:02:30.629Z",
+     "payload": {
+      "subagents": [
+       {
+        "id": "a1",
+        "name": "Revisor",
+        "type": "explorador",
+        "status": "working",
+        "model": "deepseek-v4.1-flash:cloud",
+        "since": 1795539750.627702,
+        "until": null,
+        "activity": "",
+        "steps": 0,
+        "report": "",
+        "error": ""
+       }
+      ]
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_f5d9b00889762e3c",
+     "type": "message_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 15,
+     "time": "2026-11-24T17:02:30.662Z",
+     "payload": {
+      "run_id": "m_399c614996758e23",
+      "role": "assistant"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_62ea6ab284908006",
+     "type": "message_delta",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 16,
+     "time": "2026-11-24T17:02:30.662Z",
+     "payload": {
+      "message_id": "m_f5d9b00889762e3c",
+      "blocks": [
+       {
+        "type": "text",
+        "text": "Informe del subagente"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_a6372c3cbbdee427",
+     "type": "message_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 17,
+     "time": "2026-11-24T17:02:30.662Z",
+     "payload": {
+      "message_id": "m_f5d9b00889762e3c"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_7a5983907d2f9bd9",
+     "type": "alfalfa.subagents",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 18,
+     "time": "2026-11-24T17:02:30.663Z",
+     "payload": {
+      "subagents": [
+       {
+        "id": "a1",
+        "name": "Revisor",
+        "type": "explorador",
+        "status": "working",
+        "model": "deepseek-v4.1-flash:cloud",
+        "since": 1795539750.627702,
+        "until": null,
+        "activity": "Informe del subagente",
+        "steps": 0,
+        "report": "",
+        "error": ""
+       }
+      ]
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_3ded7e04508b815f",
+     "type": "message_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 19,
+     "time": "2026-11-24T17:02:30.683Z",
+     "payload": {
+      "run_id": "m_02b11ab695ea5b75",
+      "role": "system",
+      "alfalfa": {
+       "turn": "d62f5e78148c422b"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_a53e561d90a4f55f",
+     "type": "message_delta",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 20,
+     "time": "2026-11-24T17:02:30.683Z",
+     "payload": {
+      "message_id": "m_3ded7e04508b815f",
+      "blocks": [
+       {
+        "type": "text",
+        "text": "Subagente a1 «Revisor» terminado: Informe del subagente"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_d2baad15c6d0f7f5",
+     "type": "message_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 21,
+     "time": "2026-11-24T17:02:30.683Z",
+     "payload": {
+      "message_id": "m_3ded7e04508b815f"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_010542b8d9edba05",
+     "type": "run_finished",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 22,
+     "time": "2026-11-24T17:02:30.684Z",
+     "payload": {
+      "run_id": "m_399c614996758e23",
+      "outcome": "success"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_ea705656e7631000",
+     "type": "alfalfa.subagents",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 23,
+     "time": "2026-11-24T17:02:30.684Z",
+     "payload": {
+      "subagents": [
+       {
+        "id": "a1",
+        "name": "Revisor",
+        "type": "explorador",
+        "status": "completed",
+        "model": "deepseek-v4.1-flash:cloud",
+        "since": 1795539750.627702,
+        "until": 1795539750.6804018,
+        "activity": "",
+        "steps": 0,
+        "report": "Informe del subagente",
+        "error": ""
+       }
+      ]
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_41a072bec42940f4",
+     "type": "tool_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 24,
+     "time": "2026-11-24T17:02:30.688Z",
+     "payload": {
+      "tool_call_id": "m_6c7229efdade3252",
+      "status": "success",
+      "output": [
+       {
+        "type": "text",
+        "text": "{\"agent\": \"a1\", \"name\": \"Revisor\", \"type\": \"explorador\", \"status\": \"terminado\", \"result\": \"Informe del subagente\"}"
+       }
+      ],
+      "alfalfa": {
+       "tool": {
+        "name": "spawn_agent",
+        "phase": "end"
+       },
+       "turn": "d62f5e78148c422b"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_0edbae97e1f509cd",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 25,
+     "time": "2026-11-24T17:02:30.695Z",
+     "payload": {
+      "run_id": "m_02b11ab695ea5b75",
+      "context_tokens": 2,
+      "context_limit": 1048576
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_107de9430bc004e6",
+     "type": "alfalfa.context",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 26,
+     "time": "2026-11-24T17:02:30.695Z",
+     "payload": {
+      "tokens": 2,
+      "limit": 1048576,
+      "breakdown": {
+       "system": 0,
+       "tools": 1,
+       "mcp": 0,
+       "messages": 0,
+       "plugins": 0
+      },
+      "estimated": 18,
+      "threshold": 943718,
+      "memory": []
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_561b7bdc93c11270",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 27,
+     "time": "2026-11-24T17:02:30.695Z",
+     "payload": {
+      "alfalfa": {
+       "total_tokens": 6
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_196a1f770a5a1ae9",
+     "type": "message_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 28,
+     "time": "2026-11-24T17:02:30.697Z",
+     "payload": {
+      "run_id": "m_02b11ab695ea5b75",
+      "role": "assistant",
+      "alfalfa": {
+       "turn": "d62f5e78148c422b"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_4b7495d2bec2cf20",
+     "type": "message_delta",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 29,
+     "time": "2026-11-24T17:02:30.697Z",
+     "payload": {
+      "message_id": "m_196a1f770a5a1ae9",
+      "blocks": [
+       {
+        "type": "text",
+        "text": "Hecho: Lanza un subagente"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_51b6e2ecc50012ec",
+     "type": "message_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 30,
+     "time": "2026-11-24T17:02:30.697Z",
+     "payload": {
+      "message_id": "m_196a1f770a5a1ae9"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_4e6c914441dc996f",
+     "type": "alfalfa.awake",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 31,
+     "time": "2026-11-24T17:02:30.705Z",
+     "payload": {
+      "active": false
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_c3b1556dfe928402",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 32,
+     "time": "2026-11-24T17:02:30.705Z",
+     "payload": {
+      "run_id": "m_02b11ab695ea5b75",
+      "alfalfa": {
+       "turn_tokens": 6
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_c994c17c02e66b5d",
+     "type": "alfalfa.closing",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 33,
+     "time": "2026-11-24T17:02:30.705Z",
+     "payload": {
+      "run_id": "m_02b11ab695ea5b75",
+      "status": "completed",
+      "summary": "Hecho: Lanza un subagente",
+      "exit_code": 0,
+      "tokens": 6,
+      "turn": "d62f5e78148c422b",
+      "turn_tokens": 6
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_0e8aa88680dcc983",
+     "type": "run_finished",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 34,
+     "time": "2026-11-24T17:02:30.705Z",
+     "payload": {
+      "run_id": "m_02b11ab695ea5b75",
+      "outcome": "success"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_2dd831d7ae26248c",
+     "type": "close",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 35,
+     "time": "2026-11-24T17:02:31.718Z",
+     "payload": {
+      "reason": "Hecho: Lanza un subagente",
+      "alfalfa": {
+       "status": "completed",
+       "summary": "Hecho: Lanza un subagente",
+       "exit_code": 0,
+       "tokens": 6
+      }
+     }
+    }
+   }
+  ],
+  "salida": 0
+ }
+}

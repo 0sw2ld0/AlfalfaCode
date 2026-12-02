@@ -1,0 +1,2755 @@
+{
+ "escenario": "permisos",
+ "stdio": {
+  "pasos": [
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "sesion",
+     "id": "5533020a404e43bc",
+     "cwd": "/proyecto",
+     "modelo": "deepseek-v4.1-flash:cloud",
+     "esfuerzo": "medium",
+     "modo": "auto",
+     "contexto": "ahorro",
+     "tokens": 0
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "despierto",
+     "activo": true
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "contexto",
+     "tokens": 2,
+     "limite": 1048576,
+     "desglose": {
+      "sistema": 0,
+      "herramientas": 2,
+      "mcp": 0,
+      "mensajes": 0,
+      "complementos": 0
+     },
+     "estimado": 62,
+     "umbral": 943718,
+     "memoria": []
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "uso_sesion",
+     "tokens": 3
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "Inicio run_command · {'argv': ['git', 'ls-remote', 'https://ejemplo.com/Prueba-orden-red'], 'purpose': 'Ver las ramas remotas', 'needs_network': True}",
+     "hora": 1795539730.0226948,
+     "turno": "0c049a2d21c34884",
+     "herramienta": {
+      "nombre": "run_command",
+      "fase": "inicio",
+      "descripcion": "Ver las ramas remotas",
+      "en_curso": "Viendo las ramas remotas",
+      "orden": "git ls-remote https://ejemplo.com/Prueba-orden-red"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "permiso",
+     "id": "c56b80c6cede4425aa9e4758ad084d97",
+     "argv": [
+      "git",
+      "ls-remote",
+      "https://ejemplo.com/Prueba-orden-red"
+     ],
+     "proposito": "Ver las ramas remotas",
+     "motivo": "red",
+     "motivos": [
+      "red"
+     ],
+     "intento": "4db594ed62254aa3",
+     "red": true,
+     "para_sesion": true,
+     "prefijo": [
+      "git",
+      "ls-remote"
+     ],
+     "prefijo_alcance": "red"
+    }
+   },
+   {
+    "orden": {
+     "tipo": "permission",
+     "approved": true
+    },
+    "enviado": [
+     {
+      "tipo": "permiso",
+      "id": "c56b80c6cede4425aa9e4758ad084d97",
+      "aprobado": true
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "permiso_resuelto",
+     "id": "c56b80c6cede4425aa9e4758ad084d97",
+     "aprobado": true,
+     "motivo": "Respuesta del cliente"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "run_command\n{\"exit_code\": 128, \"output\": \"remote: Not Found\\nfatal: repositorio 'https://ejemplo.com/Prueba-orden-red/' no encontrado\\n\", \"truncated\": false, \"output_storage_truncated\": false, \"execution_complete\": true, \"sandbox\": \"seatbelt\", \"intento\": \"4db594ed62254aa3\", \"permisos\": [\"red\"], \"red\": true, \"argv\": [\"git\", \"ls-remote\", \"https://ejemplo.com/Prueba-orden-red\"], \"cwd\": \"/proyecto\", \"purpose\": \"Ver las ramas remotas\", \"classification\": {\"status\": \"failed\", \"disposition\": \"failure\", \"cause\": \"nonzero_exit\", \"message\": \"La operación terminó con código 128.\"}, \"operation_id\": \"operation-000001\"}",
+     "hora": 1795539730.431096,
+     "turno": "0c049a2d21c34884",
+     "herramienta": {
+      "nombre": "run_command",
+      "fase": "fin",
+      "codigo": 128,
+      "clasificacion": {
+       "disposition": "failure",
+       "status": "failed"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "contexto",
+     "tokens": 2,
+     "limite": 1048576,
+     "desglose": {
+      "sistema": 0,
+      "herramientas": 2,
+      "mcp": 0,
+      "mensajes": 0,
+      "complementos": 0
+     },
+     "estimado": 18,
+     "umbral": 943718,
+     "memoria": []
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "uso_sesion",
+     "tokens": 6
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "agent",
+     "texto": "Hecho: Prueba orden-red",
+     "hora": 1795539730.439698,
+     "turno": "0c049a2d21c34884"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "despierto",
+     "activo": false
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "turno_terminado",
+     "estado": "completed",
+     "resumen": "Hecho: Prueba orden-red",
+     "codigo_salida": 0,
+     "tokens": 6,
+     "turno": "0c049a2d21c34884",
+     "tokens_turno": 6
+    }
+   },
+   {
+    "orden": {
+     "tipo": "message",
+     "text": "otra vez orden-red",
+     "id": "cola-permiso-0000"
+    },
+    "enviado": [
+     {
+      "tipo": "mensaje",
+      "texto": "otra vez orden-red",
+      "id": "cola-permiso-0000"
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "despierto",
+     "activo": true
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "user",
+     "texto": "otra vez orden-red",
+     "hora": 1795539730.4690619,
+     "id_cola": "cola-permiso-0000",
+     "turno": "ed4bdadb2a1b41a2"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "contexto",
+     "tokens": 2,
+     "limite": 1048576,
+     "desglose": {
+      "sistema": 0,
+      "herramientas": 2,
+      "mcp": 0,
+      "mensajes": 0,
+      "complementos": 0
+     },
+     "estimado": 62,
+     "umbral": 943718,
+     "memoria": []
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "uso_sesion",
+     "tokens": 9
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "Inicio run_command · {'argv': ['git', 'ls-remote', 'https://ejemplo.com/otra-vez-orden-red'], 'purpose': 'Ver las ramas remotas', 'needs_network': True}",
+     "hora": 1795539730.504051,
+     "turno": "ed4bdadb2a1b41a2",
+     "herramienta": {
+      "nombre": "run_command",
+      "fase": "inicio",
+      "descripcion": "Ver las ramas remotas",
+      "en_curso": "Viendo las ramas remotas",
+      "orden": "git ls-remote https://ejemplo.com/otra-vez-orden-red"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "permiso",
+     "id": "af33ba1b349d4f138e23e941d86e88db",
+     "argv": [
+      "git",
+      "ls-remote",
+      "https://ejemplo.com/otra-vez-orden-red"
+     ],
+     "proposito": "Ver las ramas remotas",
+     "motivo": "red",
+     "motivos": [
+      "red"
+     ],
+     "intento": "5162f2ce028648de",
+     "red": true,
+     "para_sesion": true,
+     "prefijo": [
+      "git",
+      "ls-remote"
+     ],
+     "prefijo_alcance": "red"
+    }
+   },
+   {
+    "orden": {
+     "approved": true,
+     "session": true,
+     "tipo": "permission"
+    },
+    "enviado": [
+     {
+      "tipo": "permiso",
+      "id": "af33ba1b349d4f138e23e941d86e88db",
+      "aprobado": true,
+      "sesion": true
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "permiso_resuelto",
+     "id": "af33ba1b349d4f138e23e941d86e88db",
+     "aprobado": true,
+     "motivo": "Respuesta del cliente",
+     "sesion": true
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "run_command\n{\"exit_code\": 128, \"output\": \"remote: Not Found\\nfatal: repositorio 'https://ejemplo.com/otra-vez-orden-red/' no encontrado\\n\", \"truncated\": false, \"output_storage_truncated\": false, \"execution_complete\": true, \"sandbox\": \"seatbelt\", \"intento\": \"5162f2ce028648de\", \"permisos\": [\"red\"], \"red\": true, \"argv\": [\"git\", \"ls-remote\", \"https://ejemplo.com/otra-vez-orden-red\"], \"cwd\": \"/proyecto\", \"purpose\": \"Ver las ramas remotas\", \"classification\": {\"status\": \"failed\", \"disposition\": \"failure\", \"cause\": \"nonzero_exit\", \"message\": \"La operación terminó con código 128.\"}, \"operation_id\": \"operation-000002\"}",
+     "hora": 1795539730.865984,
+     "turno": "ed4bdadb2a1b41a2",
+     "herramienta": {
+      "nombre": "run_command",
+      "fase": "fin",
+      "codigo": 128,
+      "clasificacion": {
+       "disposition": "failure",
+       "status": "failed"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "contexto",
+     "tokens": 2,
+     "limite": 1048576,
+     "desglose": {
+      "sistema": 0,
+      "herramientas": 2,
+      "mcp": 0,
+      "mensajes": 0,
+      "complementos": 0
+     },
+     "estimado": 18,
+     "umbral": 943718,
+     "memoria": []
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "uso_sesion",
+     "tokens": 12
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "agent",
+     "texto": "Hecho: otra vez orden-red",
+     "hora": 1795539730.876501,
+     "turno": "ed4bdadb2a1b41a2"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "despierto",
+     "activo": false
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "turno_terminado",
+     "estado": "completed",
+     "resumen": "Hecho: otra vez orden-red",
+     "codigo_salida": 0,
+     "tokens": 12,
+     "turno": "ed4bdadb2a1b41a2",
+     "tokens_turno": 6
+    }
+   },
+   {
+    "orden": {
+     "tipo": "message",
+     "text": "y una más orden-red",
+     "id": "cola-permiso-0001"
+    },
+    "enviado": [
+     {
+      "tipo": "mensaje",
+      "texto": "y una más orden-red",
+      "id": "cola-permiso-0001"
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "despierto",
+     "activo": true
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "user",
+     "texto": "y una más orden-red",
+     "hora": 1795539730.889936,
+     "id_cola": "cola-permiso-0001",
+     "turno": "59f8467e7f1442ae"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "contexto",
+     "tokens": 2,
+     "limite": 1048576,
+     "desglose": {
+      "sistema": 0,
+      "herramientas": 1,
+      "mcp": 0,
+      "mensajes": 0,
+      "complementos": 0
+     },
+     "estimado": 63,
+     "umbral": 943718,
+     "memoria": []
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "uso_sesion",
+     "tokens": 15
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "Inicio run_command · {'argv': ['git', 'ls-remote', 'https://ejemplo.com/y-una-más-orden-red'], 'purpose': 'Ver las ramas remotas', 'needs_network': True}",
+     "hora": 1795539730.929177,
+     "turno": "59f8467e7f1442ae",
+     "herramienta": {
+      "nombre": "run_command",
+      "fase": "inicio",
+      "descripcion": "Ver las ramas remotas",
+      "en_curso": "Viendo las ramas remotas",
+      "orden": "git ls-remote 'https://ejemplo.com/y-una-más-orden-red'"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "permiso",
+     "id": "6c2b81edf0b54eb0a5917db1aa6ef360",
+     "argv": [
+      "git",
+      "ls-remote",
+      "https://ejemplo.com/y-una-más-orden-red"
+     ],
+     "proposito": "Ver las ramas remotas",
+     "motivo": "red",
+     "motivos": [
+      "red"
+     ],
+     "intento": "94ffd73eaf6848e1",
+     "red": true,
+     "para_sesion": true,
+     "prefijo": [
+      "git",
+      "ls-remote"
+     ],
+     "prefijo_alcance": "red"
+    }
+   },
+   {
+    "orden": {
+     "approved": false,
+     "tipo": "permission"
+    },
+    "enviado": [
+     {
+      "tipo": "permiso",
+      "id": "6c2b81edf0b54eb0a5917db1aa6ef360",
+      "aprobado": false
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "permiso_resuelto",
+     "id": "6c2b81edf0b54eb0a5917db1aa6ef360",
+     "aprobado": false,
+     "motivo": "Respuesta del cliente"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "run_command\n{\"error\": \"Comando rechazado; no se ejecutó.\"}",
+     "hora": 1795539730.943348,
+     "turno": "59f8467e7f1442ae",
+     "herramienta": {
+      "nombre": "run_command",
+      "fase": "fin",
+      "error": true
+     }
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "contexto",
+     "tokens": 2,
+     "limite": 1048576,
+     "desglose": {
+      "sistema": 0,
+      "herramientas": 1,
+      "mcp": 0,
+      "mensajes": 0,
+      "complementos": 0
+     },
+     "estimado": 19,
+     "umbral": 943718,
+     "memoria": []
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "uso_sesion",
+     "tokens": 18
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "agent",
+     "texto": "Hecho: y una más orden-red",
+     "hora": 1795539730.952297,
+     "turno": "59f8467e7f1442ae"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "despierto",
+     "activo": false
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "turno_terminado",
+     "estado": "completed",
+     "resumen": "Hecho: y una más orden-red",
+     "codigo_salida": 0,
+     "tokens": 18,
+     "turno": "59f8467e7f1442ae",
+     "tokens_turno": 6
+    }
+   },
+   {
+    "orden": {
+     "tipo": "message",
+     "text": "la última orden-red",
+     "id": "cola-permiso-0002"
+    },
+    "enviado": [
+     {
+      "tipo": "mensaje",
+      "texto": "la última orden-red",
+      "id": "cola-permiso-0002"
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "despierto",
+     "activo": true
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "user",
+     "texto": "la última orden-red",
+     "hora": 1795539730.9648361,
+     "id_cola": "cola-permiso-0002",
+     "turno": "ac5511a357e046ee"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "contexto",
+     "tokens": 2,
+     "limite": 1048576,
+     "desglose": {
+      "sistema": 0,
+      "herramientas": 1,
+      "mcp": 0,
+      "mensajes": 0,
+      "complementos": 0
+     },
+     "estimado": 63,
+     "umbral": 943718,
+     "memoria": []
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "uso_sesion",
+     "tokens": 21
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "Inicio run_command · {'argv': ['git', 'ls-remote', 'https://ejemplo.com/la-última-orden-red'], 'purpose': 'Ver las ramas remotas', 'needs_network': True}",
+     "hora": 1795539731.002086,
+     "turno": "ac5511a357e046ee",
+     "herramienta": {
+      "nombre": "run_command",
+      "fase": "inicio",
+      "descripcion": "Ver las ramas remotas",
+      "en_curso": "Viendo las ramas remotas",
+      "orden": "git ls-remote 'https://ejemplo.com/la-última-orden-red'"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "permiso",
+     "id": "c46bc53c5c4a4af49d3390dd0eb58124",
+     "argv": [
+      "git",
+      "ls-remote",
+      "https://ejemplo.com/la-última-orden-red"
+     ],
+     "proposito": "Ver las ramas remotas",
+     "motivo": "red",
+     "motivos": [
+      "red"
+     ],
+     "intento": "f27eb3e6c5b84c0f",
+     "red": true,
+     "para_sesion": true,
+     "prefijo": [
+      "git",
+      "ls-remote"
+     ],
+     "prefijo_alcance": "red"
+    }
+   },
+   {
+    "orden": {
+     "approved": true,
+     "always": true,
+     "tipo": "permission"
+    },
+    "enviado": [
+     {
+      "tipo": "permiso",
+      "id": "c46bc53c5c4a4af49d3390dd0eb58124",
+      "aprobado": true,
+      "siempre": true
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "permiso_resuelto",
+     "id": "c46bc53c5c4a4af49d3390dd0eb58124",
+     "aprobado": true,
+     "motivo": "Respuesta del cliente",
+     "siempre": true
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "system",
+     "texto": "Ya no se preguntará por las órdenes que empiecen por «git ls-remote»: siguen dentro del sandbox, con red. Se quita en reglas.toml.",
+     "hora": 1795539731.014061,
+     "turno": "ac5511a357e046ee"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "run_command\n{\"exit_code\": 128, \"output\": \"remote: Not Found\\nfatal: repositorio 'https://ejemplo.com/la-última-orden-red/' no encontrado\\n\", \"truncated\": false, \"output_storage_truncated\": false, \"execution_complete\": true, \"sandbox\": \"seatbelt\", \"intento\": \"f27eb3e6c5b84c0f\", \"permisos\": [\"red\"], \"red\": true, \"argv\": [\"git\", \"ls-remote\", \"https://ejemplo.com/la-última-orden-red\"], \"cwd\": \"/proyecto\", \"purpose\": \"Ver las ramas remotas\", \"classification\": {\"status\": \"failed\", \"disposition\": \"failure\", \"cause\": \"nonzero_exit\", \"message\": \"La operación terminó con código 128.\"}, \"operation_id\": \"operation-000003\"}",
+     "hora": 1795539731.357741,
+     "turno": "ac5511a357e046ee",
+     "herramienta": {
+      "nombre": "run_command",
+      "fase": "fin",
+      "codigo": 128,
+      "clasificacion": {
+       "disposition": "failure",
+       "status": "failed"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "contexto",
+     "tokens": 2,
+     "limite": 1048576,
+     "desglose": {
+      "sistema": 0,
+      "herramientas": 1,
+      "mcp": 0,
+      "mensajes": 0,
+      "complementos": 0
+     },
+     "estimado": 19,
+     "umbral": 943718,
+     "memoria": []
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "uso_sesion",
+     "tokens": 24
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "agent",
+     "texto": "Hecho: la última orden-red",
+     "hora": 1795539731.3692749,
+     "turno": "ac5511a357e046ee"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "despierto",
+     "activo": false
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "turno_terminado",
+     "estado": "completed",
+     "resumen": "Hecho: la última orden-red",
+     "codigo_salida": 0,
+     "tokens": 24,
+     "turno": "ac5511a357e046ee",
+     "tokens_turno": 6
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "fin",
+     "estado": "completed",
+     "resumen": "Hecho: la última orden-red",
+     "codigo_salida": 0,
+     "tokens": 24
+    }
+   }
+  ],
+  "salida": 0
+ },
+ "pacai": {
+  "pasos": [
+   {
+    "apertura": {
+     "task": "Prueba orden-red"
+    },
+    "enviado": [
+     {
+      "pacai": "0.3",
+      "id": "c_0000000000000001",
+      "type": "hello",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 1,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "versions": [
+        "0.3"
+       ],
+       "profiles": [
+        "work",
+        "ui"
+       ],
+       "extensions": [
+        "alfalfa"
+       ],
+       "client_tools": [
+        {
+         "name": "browser",
+         "description": "El navegador propio de la app de Mac",
+         "input_schema": {
+          "type": "object"
+         }
+        }
+       ],
+       "render": {
+        "ui": {
+         "version": "1",
+         "catalog": "base",
+         "actions": [
+          "send",
+          "set",
+          "open_url"
+         ],
+         "limits": {
+          "max_nodes": 300,
+          "max_depth": 12
+         }
+        }
+       }
+      }
+     },
+     {
+      "pacai": "0.3",
+      "id": "c_0000000000000002",
+      "type": "input",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 2,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "blocks": [
+        {
+         "type": "text",
+         "text": "Prueba orden-red"
+        }
+       ],
+       "alfalfa": {
+        "echo": false
+       }
+      }
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_de4d32b91780d65d",
+     "type": "hello",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 1,
+     "time": "2026-11-24T17:02:11.772Z",
+     "payload": {
+      "versions": [
+       "0.3"
+      ],
+      "profiles": [
+       "work",
+       "ui"
+      ],
+      "extensions": [
+       "alfalfa"
+      ],
+      "implementation": {
+       "name": "alfalfa",
+       "version": "0.99.28"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_b0b973d4c79177fa",
+     "type": "session_started",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 2,
+     "time": "2026-11-24T17:02:11.772Z",
+     "payload": {
+      "version": "0.3",
+      "profiles": [
+       "work",
+       "ui"
+      ],
+      "extensions": [
+       "alfalfa"
+      ],
+      "agent": {
+       "name": "alfalfa",
+       "version": "0.99.28"
+      }
+     },
+     "reply_to": "c_0000000000000001"
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_e92991a3f15ec046",
+     "type": "alfalfa.session",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 3,
+     "time": "2026-11-24T17:02:11.772Z",
+     "payload": {
+      "id": "538e7df3d924409b",
+      "cwd": "/proyecto",
+      "model": "deepseek-v4.1-flash:cloud",
+      "effort": "medium",
+      "mode": "auto",
+      "context": "saving",
+      "tokens": 0
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_52c07719c2c9c388",
+     "type": "run_started",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 4,
+     "time": "2026-11-24T17:02:11.778Z",
+     "payload": {
+      "input_id": "c_0000000000000002"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_894d3a2f4c750206",
+     "type": "alfalfa.awake",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 5,
+     "time": "2026-11-24T17:02:11.786Z",
+     "payload": {
+      "active": true
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_09bc6e05b6cfc5b1",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 6,
+     "time": "2026-11-24T17:02:11.837Z",
+     "payload": {
+      "run_id": "m_52c07719c2c9c388",
+      "context_tokens": 2,
+      "context_limit": 1048576
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_b1fd1c883cdf43ed",
+     "type": "alfalfa.context",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 7,
+     "time": "2026-11-24T17:02:11.837Z",
+     "payload": {
+      "tokens": 2,
+      "limit": 1048576,
+      "breakdown": {
+       "system": 0,
+       "tools": 1,
+       "mcp": 0,
+       "messages": 0,
+       "plugins": 0
+      },
+      "estimated": 62,
+      "threshold": 943718,
+      "memory": []
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_da5bfc0762958131",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 8,
+     "time": "2026-11-24T17:02:11.837Z",
+     "payload": {
+      "alfalfa": {
+       "total_tokens": 3
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_1344aa0329898663",
+     "type": "tool_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 9,
+     "time": "2026-11-24T17:02:11.842Z",
+     "payload": {
+      "run_id": "m_52c07719c2c9c388",
+      "name": "run_command",
+      "arguments": {
+       "argv": [
+        "git",
+        "ls-remote",
+        "https://ejemplo.com/Prueba-orden-red"
+       ],
+       "purpose": "Ver las ramas remotas",
+       "needs_network": true
+      },
+      "side": "agent",
+      "title": "Ver las ramas remotas",
+      "alfalfa": {
+       "text": "Inicio run_command · {'argv': ['git', 'ls-remote', 'https://ejemplo.com/Prueba-orden-red'], 'purpose': 'Ver las ramas remotas', 'needs_network': True}",
+       "tool": {
+        "name": "run_command",
+        "phase": "start",
+        "description": "Ver las ramas remotas",
+        "ongoing": "Viendo las ramas remotas",
+        "command": "git ls-remote https://ejemplo.com/Prueba-orden-red"
+       },
+       "turn": "fcba75e847d44bd5"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_7a3e5da877d117fd",
+     "type": "approval_request",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 10,
+     "time": "2026-11-24T17:02:11.853Z",
+     "payload": {
+      "run_id": "m_52c07719c2c9c388",
+      "tool_call_id": "m_1344aa0329898663",
+      "name": "run_command",
+      "arguments": {
+       "argv": [
+        "git",
+        "ls-remote",
+        "https://ejemplo.com/Prueba-orden-red"
+       ],
+       "purpose": "Ver las ramas remotas",
+       "needs_network": true
+      },
+      "digest": "sha256:1d479c7ba22aa7896875d6ba8724a5895eda180828ce88b6cbb746960d4001c4",
+      "reason": "network",
+      "scopes": [
+       "once",
+       "session"
+      ],
+      "alfalfa": {
+       "argv": [
+        "git",
+        "ls-remote",
+        "https://ejemplo.com/Prueba-orden-red"
+       ],
+       "purpose": "Ver las ramas remotas",
+       "reason": "network",
+       "reasons": [
+        "network"
+       ],
+       "attempt": "6517599c39694ad1",
+       "network": true,
+       "prefix": [
+        "git",
+        "ls-remote"
+       ],
+       "prefix_scope": "network",
+       "for_session": true
+      }
+     }
+    }
+   },
+   {
+    "orden": {
+     "tipo": "permission",
+     "approved": true
+    },
+    "enviado": [
+     {
+      "pacai": "0.3",
+      "id": "c_0000000000000003",
+      "type": "approval_result",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 3,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "decision": "approved",
+       "scope": "once"
+      },
+      "reply_to": "m_7a3e5da877d117fd"
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_26963a6e1c185dc7",
+     "type": "tool_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 11,
+     "time": "2026-11-24T17:02:12.198Z",
+     "payload": {
+      "tool_call_id": "m_1344aa0329898663",
+      "status": "error",
+      "output": [
+       {
+        "type": "text",
+        "text": "{\"exit_code\": 128, \"output\": \"remote: Not Found\\nfatal: repositorio 'https://ejemplo.com/Prueba-orden-red/' no encontrado\\n\", \"truncated\": false, \"output_storage_truncated\": false, \"execution_complete\": true, \"sandbox\": \"seatbelt\", \"intento\": \"6517599c39694ad1\", \"permisos\": [\"red\"], \"red\": true, \"argv\": [\"git\", \"ls-remote\", \"https://ejemplo.com/Prueba-orden-red\"], \"cwd\": \"/proyecto\", \"purpose\": \"Ver las ramas remotas\", \"classification\": {\"status\": \"failed\", \"disposition\": \"failure\", \"cause\": \"nonzero_exit\", \"message\": \"La operación terminó con código 128.\"}, \"operation_id\": \"operation-000001\"}"
+       }
+      ],
+      "alfalfa": {
+       "tool": {
+        "name": "run_command",
+        "phase": "end",
+        "code": 128,
+        "classification": {
+         "disposition": "failure",
+         "status": "failed"
+        }
+       },
+       "turn": "fcba75e847d44bd5"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_e554e9d507019191",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 12,
+     "time": "2026-11-24T17:02:12.204Z",
+     "payload": {
+      "run_id": "m_52c07719c2c9c388",
+      "context_tokens": 2,
+      "context_limit": 1048576
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_3467049e9cba5cc6",
+     "type": "alfalfa.context",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 13,
+     "time": "2026-11-24T17:02:12.204Z",
+     "payload": {
+      "tokens": 2,
+      "limit": 1048576,
+      "breakdown": {
+       "system": 0,
+       "tools": 1,
+       "mcp": 0,
+       "messages": 0,
+       "plugins": 0
+      },
+      "estimated": 18,
+      "threshold": 943718,
+      "memory": []
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_2de8c5388c7e74f7",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 14,
+     "time": "2026-11-24T17:02:12.204Z",
+     "payload": {
+      "alfalfa": {
+       "total_tokens": 6
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_19f3cf8a2647a228",
+     "type": "message_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 15,
+     "time": "2026-11-24T17:02:12.207Z",
+     "payload": {
+      "run_id": "m_52c07719c2c9c388",
+      "role": "assistant",
+      "alfalfa": {
+       "turn": "fcba75e847d44bd5"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_82ad3b8a9684c3c4",
+     "type": "message_delta",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 16,
+     "time": "2026-11-24T17:02:12.207Z",
+     "payload": {
+      "message_id": "m_19f3cf8a2647a228",
+      "blocks": [
+       {
+        "type": "text",
+        "text": "Hecho: Prueba orden-red"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_3b876d5e97ce4c2a",
+     "type": "message_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 17,
+     "time": "2026-11-24T17:02:12.207Z",
+     "payload": {
+      "message_id": "m_19f3cf8a2647a228"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_e6771821e91d05ab",
+     "type": "alfalfa.awake",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 18,
+     "time": "2026-11-24T17:02:12.228Z",
+     "payload": {
+      "active": false
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_f8ab614d017d95f9",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 19,
+     "time": "2026-11-24T17:02:12.229Z",
+     "payload": {
+      "run_id": "m_52c07719c2c9c388",
+      "alfalfa": {
+       "turn_tokens": 6
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_1bc4be03a4358581",
+     "type": "alfalfa.closing",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 20,
+     "time": "2026-11-24T17:02:12.229Z",
+     "payload": {
+      "run_id": "m_52c07719c2c9c388",
+      "status": "completed",
+      "summary": "Hecho: Prueba orden-red",
+      "exit_code": 0,
+      "tokens": 6,
+      "turn": "fcba75e847d44bd5",
+      "turn_tokens": 6
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_99b56a8b7f0a7b26",
+     "type": "run_finished",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 21,
+     "time": "2026-11-24T17:02:12.229Z",
+     "payload": {
+      "run_id": "m_52c07719c2c9c388",
+      "outcome": "success"
+     }
+    }
+   },
+   {
+    "orden": {
+     "tipo": "message",
+     "text": "otra vez orden-red",
+     "id": "cola-permiso-0000"
+    },
+    "enviado": [
+     {
+      "pacai": "0.3",
+      "id": "cola-permiso-0000",
+      "type": "input",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 4,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "blocks": [
+        {
+         "type": "text",
+         "text": "otra vez orden-red"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_e157c07f3ec5d9b0",
+     "type": "run_started",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 22,
+     "time": "2026-11-24T17:02:12.232Z",
+     "payload": {
+      "input_id": "cola-permiso-0000"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_b37080502f5aa8a1",
+     "type": "alfalfa.awake",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 23,
+     "time": "2026-11-24T17:02:12.239Z",
+     "payload": {
+      "active": true
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_c5eb5dd4d4c605b0",
+     "type": "alfalfa.user_message",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 24,
+     "time": "2026-11-24T17:02:12.243Z",
+     "payload": {
+      "text": "otra vez orden-red",
+      "input_id": "cola-permiso-0000",
+      "turn": "5a4a0480953c4e99"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_9632c3063aeca18e",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 25,
+     "time": "2026-11-24T17:02:12.275Z",
+     "payload": {
+      "run_id": "m_e157c07f3ec5d9b0",
+      "context_tokens": 2,
+      "context_limit": 1048576
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_d9e9198599b34b6e",
+     "type": "alfalfa.context",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 26,
+     "time": "2026-11-24T17:02:12.275Z",
+     "payload": {
+      "tokens": 2,
+      "limit": 1048576,
+      "breakdown": {
+       "system": 0,
+       "tools": 1,
+       "mcp": 0,
+       "messages": 0,
+       "plugins": 0
+      },
+      "estimated": 62,
+      "threshold": 943718,
+      "memory": []
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_f4e414583387a880",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 27,
+     "time": "2026-11-24T17:02:12.275Z",
+     "payload": {
+      "alfalfa": {
+       "total_tokens": 9
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_d542c36b4b9605ad",
+     "type": "tool_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 28,
+     "time": "2026-11-24T17:02:12.280Z",
+     "payload": {
+      "run_id": "m_e157c07f3ec5d9b0",
+      "name": "run_command",
+      "arguments": {
+       "argv": [
+        "git",
+        "ls-remote",
+        "https://ejemplo.com/otra-vez-orden-red"
+       ],
+       "purpose": "Ver las ramas remotas",
+       "needs_network": true
+      },
+      "side": "agent",
+      "title": "Ver las ramas remotas",
+      "alfalfa": {
+       "text": "Inicio run_command · {'argv': ['git', 'ls-remote', 'https://ejemplo.com/otra-vez-orden-red'], 'purpose': 'Ver las ramas remotas', 'needs_network': True}",
+       "tool": {
+        "name": "run_command",
+        "phase": "start",
+        "description": "Ver las ramas remotas",
+        "ongoing": "Viendo las ramas remotas",
+        "command": "git ls-remote https://ejemplo.com/otra-vez-orden-red"
+       },
+       "turn": "5a4a0480953c4e99"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_93af52de7294270d",
+     "type": "approval_request",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 29,
+     "time": "2026-11-24T17:02:12.291Z",
+     "payload": {
+      "run_id": "m_e157c07f3ec5d9b0",
+      "tool_call_id": "m_d542c36b4b9605ad",
+      "name": "run_command",
+      "arguments": {
+       "argv": [
+        "git",
+        "ls-remote",
+        "https://ejemplo.com/otra-vez-orden-red"
+       ],
+       "purpose": "Ver las ramas remotas",
+       "needs_network": true
+      },
+      "digest": "sha256:440f2cd5b352adf6fbc14e2284e005e25adad766a0a0fa7e5826f8722dc207a5",
+      "reason": "network",
+      "scopes": [
+       "once",
+       "session"
+      ],
+      "alfalfa": {
+       "argv": [
+        "git",
+        "ls-remote",
+        "https://ejemplo.com/otra-vez-orden-red"
+       ],
+       "purpose": "Ver las ramas remotas",
+       "reason": "network",
+       "reasons": [
+        "network"
+       ],
+       "attempt": "d16856e2feb449b1",
+       "network": true,
+       "prefix": [
+        "git",
+        "ls-remote"
+       ],
+       "prefix_scope": "network",
+       "for_session": true
+      }
+     }
+    }
+   },
+   {
+    "orden": {
+     "approved": true,
+     "session": true,
+     "tipo": "permission"
+    },
+    "enviado": [
+     {
+      "pacai": "0.3",
+      "id": "c_0000000000000005",
+      "type": "approval_result",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 5,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "decision": "approved",
+       "scope": "session"
+      },
+      "reply_to": "m_93af52de7294270d"
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_1498b3f755c738b2",
+     "type": "tool_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 30,
+     "time": "2026-11-24T17:02:12.637Z",
+     "payload": {
+      "tool_call_id": "m_d542c36b4b9605ad",
+      "status": "error",
+      "output": [
+       {
+        "type": "text",
+        "text": "{\"exit_code\": 128, \"output\": \"remote: Not Found\\nfatal: repositorio 'https://ejemplo.com/otra-vez-orden-red/' no encontrado\\n\", \"truncated\": false, \"output_storage_truncated\": false, \"execution_complete\": true, \"sandbox\": \"seatbelt\", \"intento\": \"d16856e2feb449b1\", \"permisos\": [\"red\"], \"red\": true, \"argv\": [\"git\", \"ls-remote\", \"https://ejemplo.com/otra-vez-orden-red\"], \"cwd\": \"/proyecto\", \"purpose\": \"Ver las ramas remotas\", \"classification\": {\"status\": \"failed\", \"disposition\": \"failure\", \"cause\": \"nonzero_exit\", \"message\": \"La operación terminó con código 128.\"}, \"operation_id\": \"operation-000002\"}"
+       }
+      ],
+      "alfalfa": {
+       "tool": {
+        "name": "run_command",
+        "phase": "end",
+        "code": 128,
+        "classification": {
+         "disposition": "failure",
+         "status": "failed"
+        }
+       },
+       "turn": "5a4a0480953c4e99"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_11e5344605dc38ec",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 31,
+     "time": "2026-11-24T17:02:12.645Z",
+     "payload": {
+      "run_id": "m_e157c07f3ec5d9b0",
+      "context_tokens": 2,
+      "context_limit": 1048576
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_c6ae06029b949380",
+     "type": "alfalfa.context",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 32,
+     "time": "2026-11-24T17:02:12.645Z",
+     "payload": {
+      "tokens": 2,
+      "limit": 1048576,
+      "breakdown": {
+       "system": 0,
+       "tools": 1,
+       "mcp": 0,
+       "messages": 0,
+       "plugins": 0
+      },
+      "estimated": 18,
+      "threshold": 943718,
+      "memory": []
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_99e75746fdd23894",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 33,
+     "time": "2026-11-24T17:02:12.645Z",
+     "payload": {
+      "alfalfa": {
+       "total_tokens": 12
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_3362c43840c1db0f",
+     "type": "message_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 34,
+     "time": "2026-11-24T17:02:12.647Z",
+     "payload": {
+      "run_id": "m_e157c07f3ec5d9b0",
+      "role": "assistant",
+      "alfalfa": {
+       "turn": "5a4a0480953c4e99"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_13a2afc8ba75f247",
+     "type": "message_delta",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 35,
+     "time": "2026-11-24T17:02:12.647Z",
+     "payload": {
+      "message_id": "m_3362c43840c1db0f",
+      "blocks": [
+       {
+        "type": "text",
+        "text": "Hecho: otra vez orden-red"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_9b15a90a29a68136",
+     "type": "message_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 36,
+     "time": "2026-11-24T17:02:12.647Z",
+     "payload": {
+      "message_id": "m_3362c43840c1db0f"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_e268df2a1ce8c1fd",
+     "type": "alfalfa.awake",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 37,
+     "time": "2026-11-24T17:02:12.655Z",
+     "payload": {
+      "active": false
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_70469706d7534f71",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 38,
+     "time": "2026-11-24T17:02:12.655Z",
+     "payload": {
+      "run_id": "m_e157c07f3ec5d9b0",
+      "alfalfa": {
+       "turn_tokens": 6
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_58bf4910a0ab4f08",
+     "type": "alfalfa.closing",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 39,
+     "time": "2026-11-24T17:02:12.655Z",
+     "payload": {
+      "run_id": "m_e157c07f3ec5d9b0",
+      "status": "completed",
+      "summary": "Hecho: otra vez orden-red",
+      "exit_code": 0,
+      "tokens": 12,
+      "turn": "5a4a0480953c4e99",
+      "turn_tokens": 6
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_10089b9390d7e06c",
+     "type": "run_finished",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 40,
+     "time": "2026-11-24T17:02:12.655Z",
+     "payload": {
+      "run_id": "m_e157c07f3ec5d9b0",
+      "outcome": "success"
+     }
+    }
+   },
+   {
+    "orden": {
+     "tipo": "message",
+     "text": "y una más orden-red",
+     "id": "cola-permiso-0001"
+    },
+    "enviado": [
+     {
+      "pacai": "0.3",
+      "id": "cola-permiso-0001",
+      "type": "input",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 6,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "blocks": [
+        {
+         "type": "text",
+         "text": "y una más orden-red"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_40e242f9ea04f30b",
+     "type": "run_started",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 41,
+     "time": "2026-11-24T17:02:12.658Z",
+     "payload": {
+      "input_id": "cola-permiso-0001"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_a4e69d69f343ff2d",
+     "type": "alfalfa.awake",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 42,
+     "time": "2026-11-24T17:02:12.665Z",
+     "payload": {
+      "active": true
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_3f868434ebff27dc",
+     "type": "alfalfa.user_message",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 43,
+     "time": "2026-11-24T17:02:12.670Z",
+     "payload": {
+      "text": "y una más orden-red",
+      "input_id": "cola-permiso-0001",
+      "turn": "ef759963e9264c76"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_bb368296e3b8ea43",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 44,
+     "time": "2026-11-24T17:02:12.703Z",
+     "payload": {
+      "run_id": "m_40e242f9ea04f30b",
+      "context_tokens": 2,
+      "context_limit": 1048576
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_55d32282e5a49482",
+     "type": "alfalfa.context",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 45,
+     "time": "2026-11-24T17:02:12.703Z",
+     "payload": {
+      "tokens": 2,
+      "limit": 1048576,
+      "breakdown": {
+       "system": 0,
+       "tools": 1,
+       "mcp": 0,
+       "messages": 0,
+       "plugins": 0
+      },
+      "estimated": 63,
+      "threshold": 943718,
+      "memory": []
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_a8cafe33bef46af8",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 46,
+     "time": "2026-11-24T17:02:12.703Z",
+     "payload": {
+      "alfalfa": {
+       "total_tokens": 15
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_c81e9e82cff10023",
+     "type": "tool_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 47,
+     "time": "2026-11-24T17:02:12.707Z",
+     "payload": {
+      "run_id": "m_40e242f9ea04f30b",
+      "name": "run_command",
+      "arguments": {
+       "argv": [
+        "git",
+        "ls-remote",
+        "https://ejemplo.com/y-una-más-orden-red"
+       ],
+       "purpose": "Ver las ramas remotas",
+       "needs_network": true
+      },
+      "side": "agent",
+      "title": "Ver las ramas remotas",
+      "alfalfa": {
+       "text": "Inicio run_command · {'argv': ['git', 'ls-remote', 'https://ejemplo.com/y-una-más-orden-red'], 'purpose': 'Ver las ramas remotas', 'needs_network': True}",
+       "tool": {
+        "name": "run_command",
+        "phase": "start",
+        "description": "Ver las ramas remotas",
+        "ongoing": "Viendo las ramas remotas",
+        "command": "git ls-remote 'https://ejemplo.com/y-una-más-orden-red'"
+       },
+       "turn": "ef759963e9264c76"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_79756c72787576a3",
+     "type": "approval_request",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 48,
+     "time": "2026-11-24T17:02:12.718Z",
+     "payload": {
+      "run_id": "m_40e242f9ea04f30b",
+      "tool_call_id": "m_c81e9e82cff10023",
+      "name": "run_command",
+      "arguments": {
+       "argv": [
+        "git",
+        "ls-remote",
+        "https://ejemplo.com/y-una-más-orden-red"
+       ],
+       "purpose": "Ver las ramas remotas",
+       "needs_network": true
+      },
+      "digest": "sha256:e4cd6596b945ad393bde546e6e24b551b0aea8d9db9186d9ea429fb343610c90",
+      "reason": "network",
+      "scopes": [
+       "once",
+       "session"
+      ],
+      "alfalfa": {
+       "argv": [
+        "git",
+        "ls-remote",
+        "https://ejemplo.com/y-una-más-orden-red"
+       ],
+       "purpose": "Ver las ramas remotas",
+       "reason": "network",
+       "reasons": [
+        "network"
+       ],
+       "attempt": "21015be7a44a40ce",
+       "network": true,
+       "prefix": [
+        "git",
+        "ls-remote"
+       ],
+       "prefix_scope": "network",
+       "for_session": true
+      }
+     }
+    }
+   },
+   {
+    "orden": {
+     "approved": false,
+     "tipo": "permission"
+    },
+    "enviado": [
+     {
+      "pacai": "0.3",
+      "id": "c_0000000000000007",
+      "type": "approval_result",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 7,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "decision": "denied"
+      },
+      "reply_to": "m_79756c72787576a3"
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_546d6a3f9f7da823",
+     "type": "tool_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 49,
+     "time": "2026-11-24T17:02:12.722Z",
+     "payload": {
+      "tool_call_id": "m_c81e9e82cff10023",
+      "status": "error",
+      "output": [
+       {
+        "type": "text",
+        "text": "{\"error\": \"Comando rechazado; no se ejecutó.\"}"
+       }
+      ],
+      "summary": "Comando rechazado; no se ejecutó.",
+      "alfalfa": {
+       "tool": {
+        "name": "run_command",
+        "phase": "end",
+        "error": true
+       },
+       "turn": "ef759963e9264c76"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_7f6b026c2d47fbde",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 50,
+     "time": "2026-11-24T17:02:12.729Z",
+     "payload": {
+      "run_id": "m_40e242f9ea04f30b",
+      "context_tokens": 2,
+      "context_limit": 1048576
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_e7fa5d88312bac1b",
+     "type": "alfalfa.context",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 51,
+     "time": "2026-11-24T17:02:12.729Z",
+     "payload": {
+      "tokens": 2,
+      "limit": 1048576,
+      "breakdown": {
+       "system": 0,
+       "tools": 1,
+       "mcp": 0,
+       "messages": 0,
+       "plugins": 0
+      },
+      "estimated": 19,
+      "threshold": 943718,
+      "memory": []
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_7d4b4cb25148023c",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 52,
+     "time": "2026-11-24T17:02:12.729Z",
+     "payload": {
+      "alfalfa": {
+       "total_tokens": 18
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_de7e91bcb5502d6d",
+     "type": "message_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 53,
+     "time": "2026-11-24T17:02:12.731Z",
+     "payload": {
+      "run_id": "m_40e242f9ea04f30b",
+      "role": "assistant",
+      "alfalfa": {
+       "turn": "ef759963e9264c76"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_bbd0761e201e43ff",
+     "type": "message_delta",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 54,
+     "time": "2026-11-24T17:02:12.731Z",
+     "payload": {
+      "message_id": "m_de7e91bcb5502d6d",
+      "blocks": [
+       {
+        "type": "text",
+        "text": "Hecho: y una más orden-red"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_be49864ea31bce18",
+     "type": "message_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 55,
+     "time": "2026-11-24T17:02:12.731Z",
+     "payload": {
+      "message_id": "m_de7e91bcb5502d6d"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_7aa99dd47ebf3709",
+     "type": "alfalfa.awake",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 56,
+     "time": "2026-11-24T17:02:12.738Z",
+     "payload": {
+      "active": false
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_69155b3bc06bbb50",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 57,
+     "time": "2026-11-24T17:02:12.738Z",
+     "payload": {
+      "run_id": "m_40e242f9ea04f30b",
+      "alfalfa": {
+       "turn_tokens": 6
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_87b012859975cb39",
+     "type": "alfalfa.closing",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 58,
+     "time": "2026-11-24T17:02:12.738Z",
+     "payload": {
+      "run_id": "m_40e242f9ea04f30b",
+      "status": "completed",
+      "summary": "Hecho: y una más orden-red",
+      "exit_code": 0,
+      "tokens": 18,
+      "turn": "ef759963e9264c76",
+      "turn_tokens": 6
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_a43f13c68446f4e2",
+     "type": "run_finished",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 59,
+     "time": "2026-11-24T17:02:12.738Z",
+     "payload": {
+      "run_id": "m_40e242f9ea04f30b",
+      "outcome": "success"
+     }
+    }
+   },
+   {
+    "orden": {
+     "tipo": "message",
+     "text": "la última orden-red",
+     "id": "cola-permiso-0002"
+    },
+    "enviado": [
+     {
+      "pacai": "0.3",
+      "id": "cola-permiso-0002",
+      "type": "input",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 8,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "blocks": [
+        {
+         "type": "text",
+         "text": "la última orden-red"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_85a2586ad94a0a72",
+     "type": "run_started",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 60,
+     "time": "2026-11-24T17:02:12.740Z",
+     "payload": {
+      "input_id": "cola-permiso-0002"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_767377e82ea60836",
+     "type": "alfalfa.awake",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 61,
+     "time": "2026-11-24T17:02:12.746Z",
+     "payload": {
+      "active": true
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_3c5dfca32c9fe610",
+     "type": "alfalfa.user_message",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 62,
+     "time": "2026-11-24T17:02:12.751Z",
+     "payload": {
+      "text": "la última orden-red",
+      "input_id": "cola-permiso-0002",
+      "turn": "22da2d1504b34840"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_7a38d36c5a694bf4",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 63,
+     "time": "2026-11-24T17:02:12.783Z",
+     "payload": {
+      "run_id": "m_85a2586ad94a0a72",
+      "context_tokens": 2,
+      "context_limit": 1048576
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_506778762989a0fd",
+     "type": "alfalfa.context",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 64,
+     "time": "2026-11-24T17:02:12.783Z",
+     "payload": {
+      "tokens": 2,
+      "limit": 1048576,
+      "breakdown": {
+       "system": 0,
+       "tools": 1,
+       "mcp": 0,
+       "messages": 0,
+       "plugins": 0
+      },
+      "estimated": 63,
+      "threshold": 943718,
+      "memory": []
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_e77e7f1a93ace2e8",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 65,
+     "time": "2026-11-24T17:02:12.783Z",
+     "payload": {
+      "alfalfa": {
+       "total_tokens": 21
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_5dcb2d00ac16ef1b",
+     "type": "tool_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 66,
+     "time": "2026-11-24T17:02:12.788Z",
+     "payload": {
+      "run_id": "m_85a2586ad94a0a72",
+      "name": "run_command",
+      "arguments": {
+       "argv": [
+        "git",
+        "ls-remote",
+        "https://ejemplo.com/la-última-orden-red"
+       ],
+       "purpose": "Ver las ramas remotas",
+       "needs_network": true
+      },
+      "side": "agent",
+      "title": "Ver las ramas remotas",
+      "alfalfa": {
+       "text": "Inicio run_command · {'argv': ['git', 'ls-remote', 'https://ejemplo.com/la-última-orden-red'], 'purpose': 'Ver las ramas remotas', 'needs_network': True}",
+       "tool": {
+        "name": "run_command",
+        "phase": "start",
+        "description": "Ver las ramas remotas",
+        "ongoing": "Viendo las ramas remotas",
+        "command": "git ls-remote 'https://ejemplo.com/la-última-orden-red'"
+       },
+       "turn": "22da2d1504b34840"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_4c2d750daff730d8",
+     "type": "approval_request",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 67,
+     "time": "2026-11-24T17:02:12.798Z",
+     "payload": {
+      "run_id": "m_85a2586ad94a0a72",
+      "tool_call_id": "m_5dcb2d00ac16ef1b",
+      "name": "run_command",
+      "arguments": {
+       "argv": [
+        "git",
+        "ls-remote",
+        "https://ejemplo.com/la-última-orden-red"
+       ],
+       "purpose": "Ver las ramas remotas",
+       "needs_network": true
+      },
+      "digest": "sha256:bd2cc2f5d43a0d62713b09976890fbd0ea60c07783ed155f8d02d82a523477e6",
+      "reason": "network",
+      "scopes": [
+       "once",
+       "session"
+      ],
+      "alfalfa": {
+       "argv": [
+        "git",
+        "ls-remote",
+        "https://ejemplo.com/la-última-orden-red"
+       ],
+       "purpose": "Ver las ramas remotas",
+       "reason": "network",
+       "reasons": [
+        "network"
+       ],
+       "attempt": "217974f3999f4467",
+       "network": true,
+       "prefix": [
+        "git",
+        "ls-remote"
+       ],
+       "prefix_scope": "network",
+       "for_session": true
+      }
+     }
+    }
+   },
+   {
+    "orden": {
+     "approved": true,
+     "always": true,
+     "tipo": "permission"
+    },
+    "enviado": [
+     {
+      "pacai": "0.3",
+      "id": "c_0000000000000009",
+      "type": "approval_result",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 9,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "decision": "approved",
+       "scope": "once",
+       "alfalfa": {
+        "scope": "always"
+       }
+      },
+      "reply_to": "m_4c2d750daff730d8"
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_092a3aacddd203cc",
+     "type": "message_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 68,
+     "time": "2026-11-24T17:02:12.800Z",
+     "payload": {
+      "run_id": "m_85a2586ad94a0a72",
+      "role": "system",
+      "alfalfa": {
+       "turn": "22da2d1504b34840"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_88fb4acac4d0f067",
+     "type": "message_delta",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 69,
+     "time": "2026-11-24T17:02:12.800Z",
+     "payload": {
+      "message_id": "m_092a3aacddd203cc",
+      "blocks": [
+       {
+        "type": "text",
+        "text": "Ya no se preguntará por las órdenes que empiecen por «git ls-remote»: siguen dentro del sandbox, con red. Se quita en reglas.toml."
+       }
+      ]
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_04cc4a117cc150a4",
+     "type": "message_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 70,
+     "time": "2026-11-24T17:02:12.800Z",
+     "payload": {
+      "message_id": "m_092a3aacddd203cc"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_9f70e1fc94b88da8",
+     "type": "tool_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 71,
+     "time": "2026-11-24T17:02:13.145Z",
+     "payload": {
+      "tool_call_id": "m_5dcb2d00ac16ef1b",
+      "status": "error",
+      "output": [
+       {
+        "type": "text",
+        "text": "{\"exit_code\": 128, \"output\": \"remote: Not Found\\nfatal: repositorio 'https://ejemplo.com/la-última-orden-red/' no encontrado\\n\", \"truncated\": false, \"output_storage_truncated\": false, \"execution_complete\": true, \"sandbox\": \"seatbelt\", \"intento\": \"217974f3999f4467\", \"permisos\": [\"red\"], \"red\": true, \"argv\": [\"git\", \"ls-remote\", \"https://ejemplo.com/la-última-orden-red\"], \"cwd\": \"/proyecto\", \"purpose\": \"Ver las ramas remotas\", \"classification\": {\"status\": \"failed\", \"disposition\": \"failure\", \"cause\": \"nonzero_exit\", \"message\": \"La operación terminó con código 128.\"}, \"operation_id\": \"operation-000003\"}"
+       }
+      ],
+      "alfalfa": {
+       "tool": {
+        "name": "run_command",
+        "phase": "end",
+        "code": 128,
+        "classification": {
+         "disposition": "failure",
+         "status": "failed"
+        }
+       },
+       "turn": "22da2d1504b34840"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_30518e46f69d9719",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 72,
+     "time": "2026-11-24T17:02:13.154Z",
+     "payload": {
+      "run_id": "m_85a2586ad94a0a72",
+      "context_tokens": 2,
+      "context_limit": 1048576
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_1f836c791dce5426",
+     "type": "alfalfa.context",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 73,
+     "time": "2026-11-24T17:02:13.154Z",
+     "payload": {
+      "tokens": 2,
+      "limit": 1048576,
+      "breakdown": {
+       "system": 0,
+       "tools": 1,
+       "mcp": 0,
+       "messages": 0,
+       "plugins": 0
+      },
+      "estimated": 19,
+      "threshold": 943718,
+      "memory": []
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_a0692d2f1cc94662",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 74,
+     "time": "2026-11-24T17:02:13.154Z",
+     "payload": {
+      "alfalfa": {
+       "total_tokens": 24
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_ff4003bdc53ebb46",
+     "type": "message_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 75,
+     "time": "2026-11-24T17:02:13.157Z",
+     "payload": {
+      "run_id": "m_85a2586ad94a0a72",
+      "role": "assistant",
+      "alfalfa": {
+       "turn": "22da2d1504b34840"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_8c047e1c18422d17",
+     "type": "message_delta",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 76,
+     "time": "2026-11-24T17:02:13.157Z",
+     "payload": {
+      "message_id": "m_ff4003bdc53ebb46",
+      "blocks": [
+       {
+        "type": "text",
+        "text": "Hecho: la última orden-red"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_89835312b6c8904f",
+     "type": "message_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 77,
+     "time": "2026-11-24T17:02:13.157Z",
+     "payload": {
+      "message_id": "m_ff4003bdc53ebb46"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_40add401f99fbb83",
+     "type": "alfalfa.awake",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 78,
+     "time": "2026-11-24T17:02:13.167Z",
+     "payload": {
+      "active": false
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_c0d282b85d51aa72",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 79,
+     "time": "2026-11-24T17:02:13.168Z",
+     "payload": {
+      "run_id": "m_85a2586ad94a0a72",
+      "alfalfa": {
+       "turn_tokens": 6
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_41481c7294f98ed1",
+     "type": "alfalfa.closing",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 80,
+     "time": "2026-11-24T17:02:13.168Z",
+     "payload": {
+      "run_id": "m_85a2586ad94a0a72",
+      "status": "completed",
+      "summary": "Hecho: la última orden-red",
+      "exit_code": 0,
+      "tokens": 24,
+      "turn": "22da2d1504b34840",
+      "turn_tokens": 6
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_f8a50b80f40beafa",
+     "type": "run_finished",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 81,
+     "time": "2026-11-24T17:02:13.168Z",
+     "payload": {
+      "run_id": "m_85a2586ad94a0a72",
+      "outcome": "success"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_fb7f5f58330693b7",
+     "type": "close",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 82,
+     "time": "2026-11-24T17:02:13.172Z",
+     "payload": {
+      "reason": "Hecho: la última orden-red",
+      "alfalfa": {
+       "status": "completed",
+       "summary": "Hecho: la última orden-red",
+       "exit_code": 0,
+       "tokens": 24
+      }
+     }
+    }
+   }
+  ],
+  "salida": 0
+ }
+}

@@ -1,0 +1,551 @@
+{
+ "escenario": "interrupcion",
+ "stdio": {
+  "pasos": [
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "sesion",
+     "id": "19f12688fe8a4376",
+     "cwd": "/proyecto",
+     "modelo": "deepseek-v4.1-flash:cloud",
+     "esfuerzo": "medium",
+     "modo": "auto",
+     "contexto": "ahorro",
+     "tokens": 0
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "despierto",
+     "activo": true
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "contexto",
+     "tokens": 2,
+     "limite": 1048576,
+     "desglose": {
+      "sistema": 0,
+      "herramientas": 2,
+      "mcp": 0,
+      "mensajes": 0,
+      "complementos": 0
+     },
+     "estimado": 62,
+     "umbral": 943718,
+     "memoria": []
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "uso_sesion",
+     "tokens": 3
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "Inicio run_command · {'argv': ['git', 'ls-remote', 'https://ejemplo.com/Prueba-orden-red'], 'purpose': 'Ver las ramas remotas', 'needs_network': True}",
+     "hora": 1795539733.5804532,
+     "turno": "1a2748200aca47f9",
+     "herramienta": {
+      "nombre": "run_command",
+      "fase": "inicio",
+      "descripcion": "Ver las ramas remotas",
+      "en_curso": "Viendo las ramas remotas",
+      "orden": "git ls-remote https://ejemplo.com/Prueba-orden-red"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "permiso",
+     "id": "c58ad20a2a314b94b99b6e8568dc8d07",
+     "argv": [
+      "git",
+      "ls-remote",
+      "https://ejemplo.com/Prueba-orden-red"
+     ],
+     "proposito": "Ver las ramas remotas",
+     "motivo": "red",
+     "motivos": [
+      "red"
+     ],
+     "intento": "cc5501e5e33f4191",
+     "red": true,
+     "para_sesion": true,
+     "prefijo": [
+      "git",
+      "ls-remote"
+     ],
+     "prefijo_alcance": "red"
+    }
+   },
+   {
+    "orden": {
+     "tipo": "cancel"
+    },
+    "enviado": [
+     {
+      "tipo": "cancelar"
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "permiso_resuelto",
+     "id": "c58ad20a2a314b94b99b6e8568dc8d07",
+     "aprobado": false,
+     "motivo": "Sesión interrumpida"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "despierto",
+     "activo": false
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "fin",
+     "estado": "interrupted",
+     "resumen": "Sesión interrumpida; puedes reanudarla.",
+     "codigo_salida": 130,
+     "tokens": 3
+    }
+   }
+  ],
+  "salida": 130
+ },
+ "pacai": {
+  "pasos": [
+   {
+    "apertura": {
+     "task": "Prueba orden-red"
+    },
+    "enviado": [
+     {
+      "pacai": "0.3",
+      "id": "c_0000000000000001",
+      "type": "hello",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 1,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "versions": [
+        "0.3"
+       ],
+       "profiles": [
+        "work",
+        "ui"
+       ],
+       "extensions": [
+        "alfalfa"
+       ],
+       "client_tools": [
+        {
+         "name": "browser",
+         "description": "El navegador propio de la app de Mac",
+         "input_schema": {
+          "type": "object"
+         }
+        }
+       ],
+       "render": {
+        "ui": {
+         "version": "1",
+         "catalog": "base",
+         "actions": [
+          "send",
+          "set",
+          "open_url"
+         ],
+         "limits": {
+          "max_nodes": 300,
+          "max_depth": 12
+         }
+        }
+       }
+      }
+     },
+     {
+      "pacai": "0.3",
+      "id": "c_0000000000000002",
+      "type": "input",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 2,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "blocks": [
+        {
+         "type": "text",
+         "text": "Prueba orden-red"
+        }
+       ],
+       "alfalfa": {
+        "echo": false
+       }
+      }
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_9664beae6fc36d85",
+     "type": "hello",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 1,
+     "time": "2026-11-24T17:02:13.985Z",
+     "payload": {
+      "versions": [
+       "0.3"
+      ],
+      "profiles": [
+       "work",
+       "ui"
+      ],
+      "extensions": [
+       "alfalfa"
+      ],
+      "implementation": {
+       "name": "alfalfa",
+       "version": "0.99.28"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_01cf7eb418e30ab7",
+     "type": "session_started",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 2,
+     "time": "2026-11-24T17:02:13.985Z",
+     "payload": {
+      "version": "0.3",
+      "profiles": [
+       "work",
+       "ui"
+      ],
+      "extensions": [
+       "alfalfa"
+      ],
+      "agent": {
+       "name": "alfalfa",
+       "version": "0.99.28"
+      }
+     },
+     "reply_to": "c_0000000000000001"
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_ef4a45e11538f8eb",
+     "type": "alfalfa.session",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 3,
+     "time": "2026-11-24T17:02:13.985Z",
+     "payload": {
+      "id": "6a270b21a1504f44",
+      "cwd": "/proyecto",
+      "model": "deepseek-v4.1-flash:cloud",
+      "effort": "medium",
+      "mode": "auto",
+      "context": "saving",
+      "tokens": 0
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_d5b5cbc2cbc380aa",
+     "type": "run_started",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 4,
+     "time": "2026-11-24T17:02:13.991Z",
+     "payload": {
+      "input_id": "c_0000000000000002"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_4e98b370d0cc7786",
+     "type": "alfalfa.awake",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 5,
+     "time": "2026-11-24T17:02:13.999Z",
+     "payload": {
+      "active": true
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_fc6a3eb39eab016e",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 6,
+     "time": "2026-11-24T17:02:14.050Z",
+     "payload": {
+      "run_id": "m_d5b5cbc2cbc380aa",
+      "context_tokens": 2,
+      "context_limit": 1048576
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_8436f2697b8b8356",
+     "type": "alfalfa.context",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 7,
+     "time": "2026-11-24T17:02:14.050Z",
+     "payload": {
+      "tokens": 2,
+      "limit": 1048576,
+      "breakdown": {
+       "system": 0,
+       "tools": 1,
+       "mcp": 0,
+       "messages": 0,
+       "plugins": 0
+      },
+      "estimated": 62,
+      "threshold": 943718,
+      "memory": []
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_dbd33e660a83e7e3",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 8,
+     "time": "2026-11-24T17:02:14.050Z",
+     "payload": {
+      "alfalfa": {
+       "total_tokens": 3
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_0bed2f1ab7fdf2f4",
+     "type": "tool_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 9,
+     "time": "2026-11-24T17:02:14.055Z",
+     "payload": {
+      "run_id": "m_d5b5cbc2cbc380aa",
+      "name": "run_command",
+      "arguments": {
+       "argv": [
+        "git",
+        "ls-remote",
+        "https://ejemplo.com/Prueba-orden-red"
+       ],
+       "purpose": "Ver las ramas remotas",
+       "needs_network": true
+      },
+      "side": "agent",
+      "title": "Ver las ramas remotas",
+      "alfalfa": {
+       "text": "Inicio run_command · {'argv': ['git', 'ls-remote', 'https://ejemplo.com/Prueba-orden-red'], 'purpose': 'Ver las ramas remotas', 'needs_network': True}",
+       "tool": {
+        "name": "run_command",
+        "phase": "start",
+        "description": "Ver las ramas remotas",
+        "ongoing": "Viendo las ramas remotas",
+        "command": "git ls-remote https://ejemplo.com/Prueba-orden-red"
+       },
+       "turn": "f5d56989ac884282"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_bc51a5f02bc530a1",
+     "type": "approval_request",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 10,
+     "time": "2026-11-24T17:02:14.067Z",
+     "payload": {
+      "run_id": "m_d5b5cbc2cbc380aa",
+      "tool_call_id": "m_0bed2f1ab7fdf2f4",
+      "name": "run_command",
+      "arguments": {
+       "argv": [
+        "git",
+        "ls-remote",
+        "https://ejemplo.com/Prueba-orden-red"
+       ],
+       "purpose": "Ver las ramas remotas",
+       "needs_network": true
+      },
+      "digest": "sha256:1d479c7ba22aa7896875d6ba8724a5895eda180828ce88b6cbb746960d4001c4",
+      "reason": "network",
+      "scopes": [
+       "once",
+       "session"
+      ],
+      "alfalfa": {
+       "argv": [
+        "git",
+        "ls-remote",
+        "https://ejemplo.com/Prueba-orden-red"
+       ],
+       "purpose": "Ver las ramas remotas",
+       "reason": "network",
+       "reasons": [
+        "network"
+       ],
+       "attempt": "01399294f4344fc6",
+       "network": true,
+       "prefix": [
+        "git",
+        "ls-remote"
+       ],
+       "prefix_scope": "network",
+       "for_session": true
+      }
+     }
+    }
+   },
+   {
+    "orden": {
+     "tipo": "cancel"
+    },
+    "enviado": [
+     {
+      "pacai": "0.3",
+      "id": "c_0000000000000003",
+      "type": "close",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 3,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {}
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_94187b1d783b667a",
+     "type": "approval_result",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 11,
+     "time": "2026-11-24T17:02:14.068Z",
+     "payload": {
+      "decision": "cancelled",
+      "reason": "Sesión interrumpida"
+     },
+     "reply_to": "m_bc51a5f02bc530a1"
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_71176e5113f4891d",
+     "type": "alfalfa.awake",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 12,
+     "time": "2026-11-24T17:02:14.085Z",
+     "payload": {
+      "active": false
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_a39e926d74c2903f",
+     "type": "tool_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 13,
+     "time": "2026-11-24T17:02:14.087Z",
+     "payload": {
+      "tool_call_id": "m_0bed2f1ab7fdf2f4",
+      "status": "cancelled"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_396501de6923d1c5",
+     "type": "run_finished",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 14,
+     "time": "2026-11-24T17:02:14.087Z",
+     "payload": {
+      "run_id": "m_d5b5cbc2cbc380aa",
+      "outcome": "interrupted"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_4df855339ce153cf",
+     "type": "close",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 15,
+     "time": "2026-11-24T17:02:14.087Z",
+     "payload": {
+      "reason": "Sesión interrumpida; puedes reanudarla.",
+      "alfalfa": {
+       "status": "interrupted",
+       "summary": "Sesión interrumpida; puedes reanudarla.",
+       "exit_code": 130,
+       "tokens": 3
+      }
+     }
+    }
+   }
+  ],
+  "salida": 130
+ }
+}

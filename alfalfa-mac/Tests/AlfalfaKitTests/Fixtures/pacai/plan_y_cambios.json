@@ -1,0 +1,803 @@
+{
+ "escenario": "plan_y_cambios",
+ "stdio": {
+  "pasos": [
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "sesion",
+     "id": "1b03e05b05fc4387",
+     "cwd": "/proyecto",
+     "modelo": "deepseek-v4.1-flash:cloud",
+     "esfuerzo": "medium",
+     "modo": "auto",
+     "contexto": "ahorro",
+     "tokens": 0
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "despierto",
+     "activo": true
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "contexto",
+     "tokens": 2,
+     "limite": 1048576,
+     "desglose": {
+      "sistema": 0,
+      "herramientas": 2,
+      "mcp": 0,
+      "mensajes": 0,
+      "complementos": 0
+     },
+     "estimado": 95,
+     "umbral": 943718,
+     "memoria": []
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "uso_sesion",
+     "tokens": 3
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "Inicio update_plan · {'explanation': 'Voy por partes', 'plan': [{'step': 'Escribir la nota', 'status': 'in_progress'}, {'step': 'Repasarla', 'status': 'pending'}]}",
+     "hora": 1795539753.491819,
+     "turno": "a0827244cea64d82",
+     "herramienta": {
+      "nombre": "update_plan",
+      "fase": "inicio",
+      "descripcion": "Actualizar el plan",
+      "en_curso": "Actualizando el plan"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "plan",
+     "pasos": [
+      {
+       "paso": "Escribir la nota",
+       "estado": "in_progress"
+      },
+      {
+       "paso": "Repasarla",
+       "estado": "pending"
+      }
+     ],
+     "explicacion": "Voy por partes"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "update_plan\n{\"ok\": true, \"plan\": \"Voy por partes\\n[>] Escribir la nota\\n[ ] Repasarla\"}",
+     "hora": 1795539753.495439,
+     "turno": "a0827244cea64d82",
+     "herramienta": {
+      "nombre": "update_plan",
+      "fase": "fin"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "Inicio write_file · {'path': 'nota.txt', 'content': 'hola\\n', 'expected_sha256': 'NEW'}",
+     "hora": 1795539753.498205,
+     "turno": "a0827244cea64d82",
+     "herramienta": {
+      "nombre": "write_file",
+      "fase": "inicio",
+      "descripcion": "Crear nota.txt",
+      "en_curso": "Creando nota.txt",
+      "objetivo": "nota.txt"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "tool",
+     "texto": "write_file\n{\"path\": \"nota.txt\", \"before\": \"NEW\", \"after\": \"133ee989293f92736301280c6f14c89d521200c17dcdcecca30cd20705332d44\"}",
+     "hora": 1795539753.502618,
+     "turno": "a0827244cea64d82",
+     "herramienta": {
+      "nombre": "write_file",
+      "fase": "fin"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "contexto",
+     "tokens": 2,
+     "limite": 1048576,
+     "desglose": {
+      "sistema": 0,
+      "herramientas": 2,
+      "mcp": 0,
+      "mensajes": 0,
+      "complementos": 0
+     },
+     "estimado": 20,
+     "umbral": 943718,
+     "memoria": []
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "uso_sesion",
+     "tokens": 6
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "evento",
+     "rol": "agent",
+     "texto": "Hecho: planifica y escribe la nota",
+     "hora": 1795539753.5126579,
+     "turno": "a0827244cea64d82"
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "despierto",
+     "activo": false
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "turno_terminado",
+     "estado": "completed",
+     "resumen": "Hecho: planifica y escribe la nota",
+     "codigo_salida": 0,
+     "tokens": 6,
+     "turno": "a0827244cea64d82",
+     "tokens_turno": 6
+    }
+   },
+   {
+    "recibido": {
+     "version": 2,
+     "tipo": "fin",
+     "estado": "completed",
+     "resumen": "Hecho: planifica y escribe la nota",
+     "codigo_salida": 0,
+     "tokens": 6
+    }
+   }
+  ],
+  "salida": 0
+ },
+ "pacai": {
+  "pasos": [
+   {
+    "apertura": {
+     "task": "planifica y escribe la nota"
+    },
+    "enviado": [
+     {
+      "pacai": "0.3",
+      "id": "c_0000000000000001",
+      "type": "hello",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 1,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "versions": [
+        "0.3"
+       ],
+       "profiles": [
+        "work",
+        "ui"
+       ],
+       "extensions": [
+        "alfalfa"
+       ],
+       "client_tools": [
+        {
+         "name": "browser",
+         "description": "El navegador propio de la app de Mac",
+         "input_schema": {
+          "type": "object"
+         }
+        }
+       ],
+       "render": {
+        "ui": {
+         "version": "1",
+         "catalog": "base",
+         "actions": [
+          "send",
+          "set",
+          "open_url"
+         ],
+         "limits": {
+          "max_nodes": 300,
+          "max_depth": 12
+         }
+        }
+       }
+      }
+     },
+     {
+      "pacai": "0.3",
+      "id": "c_0000000000000002",
+      "type": "input",
+      "session": "s_0123456789abcdef0123456789abcdef",
+      "sender": "client",
+      "seq": 2,
+      "time": "2026-11-16T10:00:00.000Z",
+      "payload": {
+       "blocks": [
+        {
+         "type": "text",
+         "text": "planifica y escribe la nota"
+        }
+       ],
+       "alfalfa": {
+        "echo": false
+       }
+      }
+     }
+    ]
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_2e782df3ddb7fc64",
+     "type": "hello",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 1,
+     "time": "2026-11-24T17:02:34.059Z",
+     "payload": {
+      "versions": [
+       "0.3"
+      ],
+      "profiles": [
+       "work",
+       "ui"
+      ],
+      "extensions": [
+       "alfalfa"
+      ],
+      "implementation": {
+       "name": "alfalfa",
+       "version": "0.99.28"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_fa7fa512eb86d4b5",
+     "type": "session_started",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 2,
+     "time": "2026-11-24T17:02:34.059Z",
+     "payload": {
+      "version": "0.3",
+      "profiles": [
+       "work",
+       "ui"
+      ],
+      "extensions": [
+       "alfalfa"
+      ],
+      "agent": {
+       "name": "alfalfa",
+       "version": "0.99.28"
+      }
+     },
+     "reply_to": "c_0000000000000001"
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_880467cc29fbd081",
+     "type": "alfalfa.session",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 3,
+     "time": "2026-11-24T17:02:34.059Z",
+     "payload": {
+      "id": "6758568761b54f5b",
+      "cwd": "/proyecto",
+      "model": "deepseek-v4.1-flash:cloud",
+      "effort": "medium",
+      "mode": "auto",
+      "context": "saving",
+      "tokens": 0
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_6db10cf94322428a",
+     "type": "run_started",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 4,
+     "time": "2026-11-24T17:02:34.066Z",
+     "payload": {
+      "input_id": "c_0000000000000002"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_b64420143e5b5d79",
+     "type": "alfalfa.awake",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 5,
+     "time": "2026-11-24T17:02:34.108Z",
+     "payload": {
+      "active": true
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_9f2ee6c7b233af1d",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 6,
+     "time": "2026-11-24T17:02:34.165Z",
+     "payload": {
+      "run_id": "m_6db10cf94322428a",
+      "context_tokens": 2,
+      "context_limit": 1048576
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_3c265d9e3bfdb319",
+     "type": "alfalfa.context",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 7,
+     "time": "2026-11-24T17:02:34.165Z",
+     "payload": {
+      "tokens": 2,
+      "limit": 1048576,
+      "breakdown": {
+       "system": 0,
+       "tools": 1,
+       "mcp": 0,
+       "messages": 0,
+       "plugins": 0
+      },
+      "estimated": 95,
+      "threshold": 943718,
+      "memory": []
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_065c144a3dc5e7a2",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 8,
+     "time": "2026-11-24T17:02:34.165Z",
+     "payload": {
+      "alfalfa": {
+       "total_tokens": 3
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_981f218f43adc2c0",
+     "type": "tool_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 9,
+     "time": "2026-11-24T17:02:34.170Z",
+     "payload": {
+      "run_id": "m_6db10cf94322428a",
+      "name": "update_plan",
+      "arguments": {
+       "explanation": "Voy por partes",
+       "plan": [
+        {
+         "step": "Escribir la nota",
+         "status": "in_progress"
+        },
+        {
+         "step": "Repasarla",
+         "status": "pending"
+        }
+       ]
+      },
+      "side": "agent",
+      "title": "Actualizar el plan",
+      "alfalfa": {
+       "text": "Inicio update_plan · {'explanation': 'Voy por partes', 'plan': [{'step': 'Escribir la nota', 'status': 'in_progress'}, {'step': 'Repasarla', 'status': 'pending'}]}",
+       "tool": {
+        "name": "update_plan",
+        "phase": "start",
+        "description": "Actualizar el plan",
+        "ongoing": "Actualizando el plan"
+       },
+       "turn": "ba8d9a86637443c0"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_77e49e966a304dce",
+     "type": "plan_updated",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 10,
+     "time": "2026-11-24T17:02:34.170Z",
+     "payload": {
+      "run_id": "m_6db10cf94322428a",
+      "steps": [
+       {
+        "text": "Escribir la nota",
+        "status": "in_progress"
+       },
+       {
+        "text": "Repasarla",
+        "status": "pending"
+       }
+      ],
+      "alfalfa": {
+       "explanation": "Voy por partes"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_5bd7fd0ca73d7e85",
+     "type": "tool_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 11,
+     "time": "2026-11-24T17:02:34.173Z",
+     "payload": {
+      "tool_call_id": "m_981f218f43adc2c0",
+      "status": "success",
+      "output": [
+       {
+        "type": "text",
+        "text": "{\"ok\": true, \"plan\": \"Voy por partes\\n[>] Escribir la nota\\n[ ] Repasarla\"}"
+       }
+      ],
+      "alfalfa": {
+       "tool": {
+        "name": "update_plan",
+        "phase": "end"
+       },
+       "turn": "ba8d9a86637443c0"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_69915fe317d8107b",
+     "type": "tool_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 12,
+     "time": "2026-11-24T17:02:34.176Z",
+     "payload": {
+      "run_id": "m_6db10cf94322428a",
+      "name": "write_file",
+      "arguments": {
+       "path": "nota.txt",
+       "content": "hola\n",
+       "expected_sha256": "NEW"
+      },
+      "side": "agent",
+      "title": "Crear nota.txt",
+      "alfalfa": {
+       "text": "Inicio write_file · {'path': 'nota.txt', 'content': 'hola\\n', 'expected_sha256': 'NEW'}",
+       "tool": {
+        "name": "write_file",
+        "phase": "start",
+        "description": "Crear nota.txt",
+        "ongoing": "Creando nota.txt",
+        "target": "nota.txt"
+       },
+       "turn": "ba8d9a86637443c0"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_11095b253c2c187f",
+     "type": "tool_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 13,
+     "time": "2026-11-24T17:02:34.180Z",
+     "payload": {
+      "tool_call_id": "m_69915fe317d8107b",
+      "status": "success",
+      "output": [
+       {
+        "type": "text",
+        "text": "{\"path\": \"nota.txt\", \"before\": \"NEW\", \"after\": \"133ee989293f92736301280c6f14c89d521200c17dcdcecca30cd20705332d44\"}"
+       }
+      ],
+      "alfalfa": {
+       "tool": {
+        "name": "write_file",
+        "phase": "end"
+       },
+       "turn": "ba8d9a86637443c0"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_775344b2b982f945",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 14,
+     "time": "2026-11-24T17:02:34.187Z",
+     "payload": {
+      "run_id": "m_6db10cf94322428a",
+      "context_tokens": 2,
+      "context_limit": 1048576
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_cd16571ed544a8e1",
+     "type": "alfalfa.context",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 15,
+     "time": "2026-11-24T17:02:34.187Z",
+     "payload": {
+      "tokens": 2,
+      "limit": 1048576,
+      "breakdown": {
+       "system": 0,
+       "tools": 1,
+       "mcp": 0,
+       "messages": 0,
+       "plugins": 0
+      },
+      "estimated": 20,
+      "threshold": 943718,
+      "memory": []
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_8eee09755c9ff16a",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 16,
+     "time": "2026-11-24T17:02:34.187Z",
+     "payload": {
+      "alfalfa": {
+       "total_tokens": 6
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_6f73101e1bf454e0",
+     "type": "message_start",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 17,
+     "time": "2026-11-24T17:02:34.189Z",
+     "payload": {
+      "run_id": "m_6db10cf94322428a",
+      "role": "assistant",
+      "alfalfa": {
+       "turn": "ba8d9a86637443c0"
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_66c24363cd5e67d5",
+     "type": "message_delta",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 18,
+     "time": "2026-11-24T17:02:34.189Z",
+     "payload": {
+      "message_id": "m_6f73101e1bf454e0",
+      "blocks": [
+       {
+        "type": "text",
+        "text": "Hecho: planifica y escribe la nota"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_d2ae6eed2bfb4a97",
+     "type": "message_end",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 19,
+     "time": "2026-11-24T17:02:34.189Z",
+     "payload": {
+      "message_id": "m_6f73101e1bf454e0"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_49570a666752ac88",
+     "type": "alfalfa.awake",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 20,
+     "time": "2026-11-24T17:02:34.212Z",
+     "payload": {
+      "active": false
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_a25a2ede803366eb",
+     "type": "usage",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 21,
+     "time": "2026-11-24T17:02:34.256Z",
+     "payload": {
+      "run_id": "m_6db10cf94322428a",
+      "alfalfa": {
+       "turn_tokens": 6
+      }
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_bd8606d29653374a",
+     "type": "diff_updated",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 22,
+     "time": "2026-11-24T17:02:34.256Z",
+     "payload": {
+      "run_id": "m_6db10cf94322428a",
+      "files": [
+       {
+        "path": "nota.txt",
+        "added": 1,
+        "removed": 0
+       }
+      ],
+      "patch": "diff --git a/nota.txt b/nota.txt\nnew file mode 100644\nindex 0000000..5c1b149\n--- /dev/null\n+++ b/nota.txt\n@@ -0,0 +1 @@\n+hola\n"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_acd17e4609b90e97",
+     "type": "alfalfa.closing",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 23,
+     "time": "2026-11-24T17:02:34.256Z",
+     "payload": {
+      "run_id": "m_6db10cf94322428a",
+      "status": "completed",
+      "summary": "Hecho: planifica y escribe la nota",
+      "exit_code": 0,
+      "tokens": 6,
+      "turn": "ba8d9a86637443c0",
+      "turn_tokens": 6
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_9c2ef46ec1556a1a",
+     "type": "run_finished",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 24,
+     "time": "2026-11-24T17:02:34.256Z",
+     "payload": {
+      "run_id": "m_6db10cf94322428a",
+      "outcome": "success"
+     }
+    }
+   },
+   {
+    "recibido": {
+     "pacai": "0.3",
+     "id": "m_de6287b17a4f145c",
+     "type": "close",
+     "session": "s_0123456789abcdef0123456789abcdef",
+     "sender": "agent",
+     "seq": 25,
+     "time": "2026-11-24T17:02:34.259Z",
+     "payload": {
+      "reason": "Hecho: planifica y escribe la nota",
+      "alfalfa": {
+       "status": "completed",
+       "summary": "Hecho: planifica y escribe la nota",
+       "exit_code": 0,
+       "tokens": 6
+      }
+     }
+    }
+   }
+  ],
+  "salida": 0
+ }
+}
