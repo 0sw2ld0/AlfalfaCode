@@ -4,12 +4,14 @@ import SwiftUI
 
 /// El texto corrido de un mensaje del agente en un solo `NSTextView`: se selecciona arrastrando de un
 /// párrafo, título o viñeta al siguiente, como en Codex. Los enlaces pasan por el `openURL` de la
-/// conversación (sólo http y https; los archivos se enseñan en el Finder).
+/// conversación y los que llevan a un archivo tienen su propio menú de clic derecho.
 struct ProseView: NSViewRepresentable {
 
     // MARK: - Propiedades
 
     let blocks: [MarkdownBlock]
+    /// Ocupa sólo lo que mide el texto, como una celda de tabla, y no todo el ancho.
+    var hugs = false
 
     // MARK: - NSViewRepresentable
 
@@ -35,6 +37,7 @@ struct ProseView: NSViewRepresentable {
 
     func updateNSView(_ view: ProseTextView, context: Context) {
         context.coordinator.openURL = context.environment.openURL
+        view.agentFiles = context.environment.agentFiles
         guard context.coordinator.blocks != blocks else { return }
         context.coordinator.blocks = blocks
         context.coordinator.sizes = [:]
@@ -62,7 +65,7 @@ struct ProseView: NSViewRepresentable {
         layout.ensureLayout(for: container)
         let used = layout.usedRect(for: container)
         // Sin ancho propuesto, el de la línea más larga; con ancho, todo el que se ofrece.
-        let size = CGSize(width: proposal.width == nil || width == 10_000 ? ceil(used.width) : width,
+        let size = CGSize(width: hugs || proposal.width == nil || width == 10_000 ? ceil(used.width) : width,
                           height: ceil(used.height))
         coordinator.sizes[width] = size
         return size
@@ -94,6 +97,27 @@ struct ProseView: NSViewRepresentable {
 
 /// Dibuja la barra verde a la izquierda de las citas, que en un `NSTextView` no es un carácter.
 final class ProseTextView: NSTextView {
+    var agentFiles: AgentFileActions?
+
+    /// Sobre un enlace a un archivo, su menú; en lo demás (texto, enlaces web), el de siempre.
+    override func menu(for event: NSEvent) -> NSMenu? {
+        if let link = link(at: convert(event.locationInWindow, from: nil)), let menu = agentFiles?.menu(for: link) {
+            return menu
+        }
+        return super.menu(for: event)
+    }
+
+    private func link(at point: NSPoint) -> URL? {
+        guard let storage = textStorage, storage.length > 0, let layout = layoutManager,
+              let container = textContainer else { return nil }
+        let inside = NSPoint(x: point.x - textContainerOrigin.x, y: point.y - textContainerOrigin.y)
+        let glyph = layout.glyphIndex(for: inside, in: container)
+        // El carácter más cercano puede quedar lejos: a la derecha de la línea no hay enlace.
+        let range = NSRange(location: glyph, length: 1)
+        guard layout.boundingRect(forGlyphRange: range, in: container).contains(inside) else { return nil }
+        return storage.attribute(.link, at: layout.characterIndexForGlyph(at: glyph), effectiveRange: nil) as? URL
+    }
+
     override func drawBackground(in rect: NSRect) {
         super.drawBackground(in: rect)
         guard let storage = textStorage, let layout = layoutManager, let container = textContainer else { return }

@@ -66,8 +66,7 @@ struct MarkdownTable: View {
                 Divider().overlay(Theme.border).gridCellUnsizedAxes(.horizontal)
                 GridRow {
                     ForEach(Array(row.enumerated()), id: \.offset) { _, cell in
-                        Text(MarkdownText.inline(cell)).textSelection(.enabled)
-                            .fixedSize(horizontal: false, vertical: true)
+                        view(forCell: cell)
                     }
                 }
             }
@@ -76,5 +75,18 @@ struct MarkdownTable: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.cardBorder))
+    }
+
+    // MARK: - Métodos privados
+
+    /// Una celda con un enlace a un archivo se pinta como el texto corrido: un `Text` no deja poner un menú
+    /// en el enlace.
+    @ViewBuilder private func view(forCell cell: String) -> some View {
+        let text = MarkdownText.inline(cell)
+        if text.runs.contains(where: { $0.link.map(AgentLinks.mayBeFile) ?? false }) {
+            ProseView(blocks: [.paragraph(cell)], hugs: true)
+        } else {
+            Text(text).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+        }
     }
 }

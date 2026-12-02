@@ -20,6 +20,7 @@ struct SessionView: View {
                 header(terminals)
                 conversation.environment(\.runInTerminal) { terminals.run($0) }
                     .environment(\.openURL, OpenURLAction { url in openAgentLink(url) })
+                    .environment(\.agentFiles, agentFiles)
                 if let queue = session.timeline.taskQueue { TaskQueueCard(queue: queue, session: session) }
                 Composer(session: session)
             }
@@ -122,21 +123,21 @@ struct SessionView: View {
         return false
     }
 
-    /// Un enlace del texto del agente: las páginas web se abren; los archivos se enseñan en el Finder, sin
-    /// abrirlos (un `.command` se ejecutaría); lo demás no se abre.
+    private var agentFiles: AgentFileActions {
+        AgentFileActions(folder: session.cwd) { [weak session] in session?.addNotice($0) }
+    }
+
+    /// Un enlace del texto del agente: las páginas web se abren; los documentos, con su app; lo que podría
+    /// ejecutar algo (una app, un instalador) sólo se enseña en el Finder; lo demás no se abre.
     private func openAgentLink(_ url: URL) -> OpenURLAction.Result {
         switch AgentLinks.action(for: url, folder: session.cwd) {
         case let .open(page):
             NSWorkspace.shared.open(page)
-        case let .reveal(file):
-            if FileManager.default.fileExists(atPath: file.path) {
-                NSWorkspace.shared.activateFileViewerSelecting([file])
-            } else {
-                session.addNotice("No existe «\(file.path)».")
-            }
+        case let .file(file):
+            agentFiles.open(file)
         case .refuse:
             session.addNotice("No se abrió el enlace «\(String(url.absoluteString.prefix(200)))»: desde la "
-                              + "conversación sólo se abren direcciones http y https, y los archivos se enseñan en el Finder.")
+                              + "conversación sólo se abren archivos y direcciones http y https.")
         }
         return .handled
     }

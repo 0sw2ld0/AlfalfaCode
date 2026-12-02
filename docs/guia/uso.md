@@ -17,6 +17,26 @@ en Claude: copiarlo; **volver** a él; y **bifurcar**, que abre una sesión nuev
 la conversación hasta ese mensaje y su respuesta (`--fork-only ID --turn T`; los
 archivos no cambian).
 
+## Enlaces a archivos en las respuestas
+
+En la app, un clic en un enlace a un archivo lo abre con su app predeterminada, y una carpeta se abre
+en el Finder. Valen rutas absolutas, `~/`, relativas a la carpeta de la sesión y con línea
+(`src/App.swift:12`, que abre el archivo sin saltar a la línea). El clic derecho da más opciones:
+Abrir archivo, Abrir en la app predeterminada, Abrir con, Guardar como…, Copiar ruta, Copiar
+contenido del archivo y Mostrar en el Finder.
+
+Los enlaces los escribe el modelo, así que un clic no lanza apps ni scripts (una página HTML sí se
+abre en el navegador, con su JavaScript):
+
+- Un script (`.command`, `.sh`, `.py`…), un acceso directo o un perfil de texto se abre para leerlo, en
+  el editor de texto. Cuenta el archivo de verdad, no el nombre de un enlace simbólico.
+- Una app, un instalador, un `.zip`, un documento con macros (`.docm`, `.xlsm`) o un binario desconocido
+  no se abre: el clic lo enseña en el Finder y el menú lo explica.
+- No se ofrecen terminales ni apps que estén en la carpeta de la sesión o en las temporales.
+
+«Copiar contenido» sale con texto UTF-8 e imágenes de hasta 10 MB. Si el archivo ya no existe, el menú lo
+dice y sólo deja copiar la ruta. Los enlaces web funcionan como siempre.
+
 ## Órdenes con «/»
 
 Como en Codex, escribir «/» en el cuadro de la app abre un menú de órdenes que se
