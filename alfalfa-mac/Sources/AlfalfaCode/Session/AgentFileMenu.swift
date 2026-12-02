@@ -40,6 +40,8 @@ struct AgentFileActions {
         let file = AgentFile(url)
         let menu = NSMenu()
         menu.autoenablesItems = false
+        // Sin esto, macOS añade al final un separador suelto para Servicios.
+        menu.allowsContextMenuPlugIns = false
         if let reason = Self.reason(file.kind) {
             let item = NSMenuItem(title: reason, action: nil, keyEquivalent: "")
             item.isEnabled = false
