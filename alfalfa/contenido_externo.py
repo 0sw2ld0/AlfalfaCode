@@ -385,7 +385,7 @@ def _edicion_fuera(ruta, raiz):
     except (OSError, ValueError, RuntimeError):
         return True
     # $TMPDIR y /private/tmp cuentan como la carpeta: `cat > /private/tmp/x` en el sandbox ya no pregunta,
-    # así que la tarjeta no protegía de nada (y write_file no escribe fuera de la carpeta de todos modos).
+    # así que la tarjeta no protegía de nada (y write_file sólo sale de la carpeta a la temporal de la sesión).
     return fuera and not _en_temporal(ruta, raiz)
 
 
@@ -613,7 +613,10 @@ def diff_de_edicion(runtime, nombre, args):
             try:
                 raiz = Path(runtime.task['cwd']).resolve()
                 destino = (raiz / ruta).resolve()
-                if destino.is_relative_to(raiz) and not _secreta(ruta) and destino.is_file() \
+                temporal = getattr(getattr(runtime, 'manager', None), 'temporal', None)
+                dentro = destino.is_relative_to(raiz) or (isinstance(temporal, Path)
+                                                          and destino.is_relative_to(temporal))
+                if dentro and not _secreta(ruta) and destino.is_file() \
                         and destino.stat().st_size <= MAX_DIFF:
                     antes = destino.read_text(encoding='utf-8', errors='replace')
             except (OSError, KeyError, TypeError, ValueError):

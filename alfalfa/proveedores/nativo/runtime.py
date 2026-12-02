@@ -2584,6 +2584,9 @@ class NativeRuntime:
                 # es progreso. Las que editan no llevan la revisión: la cambian ellas mismas.
                 revision = (0 if name in ('write_file', 'edit_file', 'apply_patch')
                             else self.state.get('workspace_revision', 0))
+                if self.state.get('temporal_revision') and name not in ('write_file', 'edit_file', 'apply_patch'):
+                    # También corregir un guion de la carpeta temporal y volver a lanzarlo.
+                    revision = str(revision) + ':' + str(self.state['temporal_revision'])
                 if str(name).startswith('browser_'):
                     # Leer la página después de un clic es progreso (navegador.avanzar).
                     revision = 'navegador:' + str(self.state.get('navegador_revision', 0))

@@ -231,6 +231,8 @@ def a_la_papelera(carpeta, ident):
             n += 1
             destino = papelera / f'alfalfa-{ident}-{n}'
         carpeta.rename(destino)
+        from ..temporales import borrar
+        borrar(ident)
         return destino
     finally:
         os.close(cerrojo)

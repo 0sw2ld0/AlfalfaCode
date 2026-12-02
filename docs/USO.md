@@ -748,7 +748,12 @@ El cliente sigue usando los mismos mensajes de sesión, herramientas y permisos 
 y por tanto `alfalfa`, `alfalfa --stdio` y Alfalfa Mac por igual. Los agentes de
 un integrador que use `NativeRuntime` directamente no la usan. Cada orden corre en el sandbox Seatbelt: escribe sólo en la
 carpeta de trabajo, `$TMPDIR` y `/private/tmp`, `.git` es de solo lectura y sólo
-sale a internet por el proxy de dominios (ver «Red por dominio»). **Una orden normal
+sale a internet por el proxy de dominios (ver «Red por dominio»).
+Los temporales del agente van a una carpeta privada de la sesión fuera del proyecto,
+`$TMPDIR/alfalfa-tmp-<sesión>`, donde también escriben `write_file`, `edit_file` y
+`apply_patch`; lo que hay ahí no cuenta como cambio. Se borra (sin pasar por la Papelera)
+al eliminar la sesión o, si lleva 7 días sin cambios y la sesión está cerrada, al abrir otra.
+Las `.tmp-alfalfa/` que dejaron versiones anteriores en tus proyectos no se borran solas. **Una orden normal
 se ejecuta sin preguntar.** Cada intento tiene como
 máximo una decisión del usuario, que reúne todos sus motivos; lo que concede
 es el alcance del más amplio (reintento > salir del sandbox > red > peligroso),

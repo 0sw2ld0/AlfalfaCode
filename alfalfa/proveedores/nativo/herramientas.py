@@ -581,7 +581,8 @@ APPLY_PATCH_TOOL = schema(
     'optionally followed by "*** Move to: new/path", then change blocks. Each block starts with "@@" or '
     '"@@ <a line just before the change, such as a def or class>", followed by lines prefixed with " " '
     '(unchanged context, about 3 lines before and after), "-" (removed) or "+" (added); "*** End of File" '
-    'anchors a block at the end of the file. Paths are relative to the workspace. Context matching tolerates '
+    'anchors a block at the end of the file. Paths are relative to the workspace, '
+    'or absolute inside the session temporary folder. Context matching tolerates '
     'trailing or surrounding whitespace and Unicode punctuation. If any hunk does not apply, nothing is '
     'written. Read the files before patching them.',
     {'input': STRING}, ['input'], example=APPLY_PATCH_EXAMPLE)
@@ -810,19 +811,40 @@ class WorkspaceTools:
         texto = ruta_comparable(ruta)
         return any(texto == h or texto.startswith(h.rstrip('/') + '/') for h in self._hogares)
 
-    def path(self, value='.', *, escritura=False):
+    @property
+    def temporal(self):
+        """La carpeta temporal de la sesión (alfalfa/temporales.py), o None: un integrador no la tiene."""
+        carpeta = getattr(self.runtime.manager, 'temporal', None)
+        return carpeta if isinstance(carpeta, Path) else None
+
+    def es_temporal(self, path):
+        return self.temporal is not None and Path(path).is_relative_to(self.temporal)
+
+    def nombre(self, path):
+        """La ruta como la ve el modelo: relativa a la carpeta, o absoluta si es de la carpeta temporal."""
+        return str(path) if self.es_temporal(path) else str(path.relative_to(self.root))
+
+    def path(self, value='.', *, escritura=False, temporal=False):
+        """La ruta comprobada. Con `temporal`, también vale dentro de la carpeta temporal de la sesión."""
         if not isinstance(value, str) or not value or '\0' in value:
             raise ValueError('Ruta inválida.')
         candidate = self.root / value
+        base = self.root
+        if temporal and self.es_temporal(candidate):
+            from ...temporales import segura
+            base = self.temporal
+            if not segura(base):
+                raise ValueError('La carpeta temporal de la sesión ya no está o es un enlace: créala otra vez con '
+                                 'mkdir ' + str(base) + '.')
         try:
-            relative = candidate.relative_to(self.root)
+            relative = candidate.relative_to(base)
         except ValueError:
             # Una ruta absoluta de fuera (/private/tmp/x.py): antes llegaba el error de Python tal cual.
             raise ValueError('La ruta sale del workspace: las herramientas de archivos sólo escriben dentro de la '
-                             'carpeta. Para temporales usa .tmp-alfalfa/.') from None
+                             'carpeta. Para temporales usa ' + str(self.temporal or '.tmp-alfalfa') + '/.') from None
         if '..' in relative.parts:
             raise ValueError('La ruta sale del workspace.')
-        current = self.root
+        current = base
         for part in relative.parts:
             if privado_del_espacio(part):
                 raise ValueError('Archivo privado excluido de las herramientas.')
@@ -830,7 +852,7 @@ class WorkspaceTools:
             if current.is_symlink():
                 raise ValueError('No se siguen enlaces simbólicos.')
         resolved = candidate.resolve()
-        if not resolved.is_relative_to(self.root):
+        if not resolved.is_relative_to(base):
             raise ValueError('La ruta sale del workspace.')
         if self._en_el_hogar(resolved):
             raise ValueError('Es el hogar de AlfalfaCode (memoria, habilidades, ajustes y claves): las '
@@ -1085,9 +1107,12 @@ class WorkspaceTools:
             if diagnosticos is not None and not self.runtime.task.get('review'):
                 from ...permisos import modos
                 cambios = result.get('changes') if name == 'apply_patch' else [result]
+                cambios = [c for c in cambios or [] if not self.es_temporal(c['path'])]
+                if not cambios:
+                    return result  # sólo temporales: no son código del proyecto
                 try:
                     informe = await diagnosticos.tras_editar(
-                        self.root, cambios or [], self._contenido_previo, pedir=self._permiso_de_diagnosticos,
+                        self.root, cambios, self._contenido_previo, pedir=self._permiso_de_diagnosticos,
                         modo=modos.modo_de(self.runtime.task))
                 except Exception as exc:  # noqa: BLE001 — los diagnósticos nunca hacen fallar una edición hecha
                     informe = {'nuevos': [], 'errores': 0, 'avisos': 0,
@@ -1343,7 +1368,7 @@ class WorkspaceTools:
         if name == 'apply_patch':
             return await self.apply_patch(args['input'])
         if name == 'inspect_image':
-            path = self.path(args['path'])
+            path = self.path(args['path'], temporal=True)
             return await self.runtime.vision(path, args['question'])
         if name == 'buscar_sesiones':
             from ...busqueda_sesiones.herramienta import llamar
@@ -1409,7 +1434,7 @@ class WorkspaceTools:
             if grandes:
                 return resultado(False, 'Los archivos de skipped_large pasan de 1 MB y no se buscó en ellos.')
             return resultado(False)
-        path = self.path(args['path'], escritura=name != 'read_file')
+        path = self.path(args['path'], escritura=name != 'read_file', temporal=True)
         if name == 'read_file':
             data, text = self.read(path)
             lines = text.splitlines(keepends=True)
@@ -1454,7 +1479,7 @@ class WorkspaceTools:
         if before != after:
             await self._prueba_antes_de_editar([path])
         # La ruta y el contenido pueden haber cambiado mientras se tomaba la captura.
-        path = self.path(args['path'], escritura=True)
+        path = self.path(args['path'], escritura=True, temporal=True)
         latest = digest(self.read(path)[0]) if path.exists() else 'NEW'
         if latest != expected:
             raise ValueError('El archivo cambió durante la edición; vuelve a leerlo.')
@@ -1465,15 +1490,26 @@ class WorkspaceTools:
                 atomic_write(backup, before, 0o600)
         path.parent.mkdir(parents=True, exist_ok=True)
         atomic_write(path, after, stat.S_IMODE(path.stat().st_mode) if before is not None else 0o644)
-        change = {'path': str(path.relative_to(self.root)), 'before': expected, 'after': digest(after)}
-        self.runtime.state.setdefault('changes', []).append(change)
-        self.runtime.state['workspace_revision'] = self.runtime.state.get('workspace_revision', 0)+1
+        change = {'path': self.nombre(path), 'before': expected, 'after': digest(after)}
+        self._anotar_cambios([change])
         return change
+
+    def _anotar_cambios(self, changes):
+        """Los cambios del proyecto, para la evidencia y deshacer. Los de la carpeta temporal no son trabajo: sólo
+        cuentan como progreso (corregir un guion y volver a lanzarlo no es un bucle)."""
+        estado = self.runtime.state
+        propios = [c for c in changes if not self.es_temporal(c['path'])]
+        if len(propios) < len(changes):
+            estado['temporal_revision'] = estado.get('temporal_revision', 0) + 1
+        if propios:
+            estado.setdefault('changes', []).extend(propios)
+            estado['workspace_revision'] = estado.get('workspace_revision', 0) + 1
 
     async def _prueba_antes_de_editar(self, paths):
         pruebas = getattr(self.runtime.manager, 'pruebas_interfaz', None)
-        if pruebas is not None:
-            await pruebas.antes_de_editar(self.runtime, [str(path.relative_to(self.root)) for path in paths])
+        rutas = [self.nombre(path) for path in paths if not self.es_temporal(path)]
+        if pruebas is not None and rutas:
+            await pruebas.antes_de_editar(self.runtime, rutas)
 
     async def apply_patch(self, text):
         """Aplica un parche de Codex: todo o nada, con las mismas rutas y copias que edit_file."""
@@ -1485,7 +1521,7 @@ class WorkspaceTools:
         seen = {}
 
         def current(name):
-            path = self.path(name, escritura=True)
+            path = self.path(name, escritura=True, temporal=True)
             if not path.exists():
                 seen[name] = (path, None, None)
                 return None
@@ -1500,7 +1536,7 @@ class WorkspaceTools:
         origen_de = {b.destino: b.ruta for b in blocks if getattr(b, 'destino', None) and b.destino != b.ruta}
         writes = []
         for name, content, action in plan:
-            path, before, _ = seen.get(name) or (self.path(name, escritura=True), None, None)
+            path, before, _ = seen.get(name) or (self.path(name, escritura=True, temporal=True), None, None)
             after = None if content is None else content.encode()
             if after is not None and len(after) > MAX_FILE:
                 raise ValueError('Archivo demasiado grande: ' + name + '. No se escribió nada.')
@@ -1508,7 +1544,7 @@ class WorkspaceTools:
         await self._prueba_antes_de_editar([path for _, path, before, after, _ in writes if before != after])
         # Revalida todas las rutas y contenidos tras la captura antes de aplicar el parche.
         for name, _, before, _, _ in writes:
-            path = self.path(name, escritura=True)
+            path = self.path(name, escritura=True, temporal=True)
             now = self.read(path)[0] if path.exists() else None
             if now != before:
                 raise ValueError('El archivo ' + name + ' cambió durante el parche; vuelve a leerlo. '
@@ -1528,7 +1564,7 @@ class WorkspaceTools:
                 modo = stat.S_IMODE(origen.stat().st_mode) if origen is not None and origen.exists() else None
             creadas = [p for p in reversed(path.parents) if not p.exists()]
             try:
-                self.path(name, escritura=True)
+                self.path(name, escritura=True, temporal=True)
                 if after is None:
                     if path.exists():
                         path.unlink()
@@ -1540,14 +1576,14 @@ class WorkspaceTools:
                 raise ValueError('No se pudo escribir ' + name + ': ' + motivo + '. '
                                  + self._deshacer_parche(hechas, creadas) + ' El parche no se aplicó.') from None
             hechas.append((name, path, before, modo, creadas))
-        changes = []
+        changes, filas = [], []
         for name, path, before, after, action in writes:
-            change = {'path': str(path.relative_to(self.root)),
+            change = {'path': self.nombre(path),
                       'before': digest(before) if before is not None else 'NEW',
                       'after': digest(after) if after is not None else 'DELETED'}
-            self.runtime.state.setdefault('changes', []).append(change)
+            filas.append(change)
             changes.append(dict(change, action=action))
-        self.runtime.state['workspace_revision'] = self.runtime.state.get('workspace_revision', 0) + 1
+        self._anotar_cambios(filas)
         return {'changes': changes,
                 'summary': 'Parche aplicado: ' + ', '.join(c['action'] + ' ' + c['path'] for c in changes) + '.'}
 

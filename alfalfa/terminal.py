@@ -16,7 +16,7 @@ from uuid import uuid4
 
 import httpx
 
-from . import __version__, agents_md, deshacer, equipo, procesos, proveedores
+from . import __version__, agents_md, deshacer, equipo, procesos, proveedores, temporales
 from . import reglas as reglas_usuario
 from . import sesiones as registro
 from .hooks import HooksDeSesion, motor_de_sesion
@@ -77,9 +77,8 @@ y stash funcionan sin permiso). HTTP y HTTPS salen por un proxy (HTTP_PROXY y
 HTTPS_PROXY ya están puestos) que pregunta al usuario una vez por dominio; un 403
 del proxy es que lo negó: no lo repitas. needs_network (toda la red, pregunta en
 cada orden) sólo para lo que no es HTTP: ssh, sockets propios. write_file, edit_file y
-apply_patch sólo escriben dentro de la carpeta: deja tus archivos de prueba y
-temporales en .tmp-alfalfa/ (el arnés lo trata como temporal) y no los incluyas en
-los commits. Una orden normal no pide
+apply_patch sólo escriben dentro de la carpeta y en la carpeta temporal de la sesión,
+si la hay. Una orden normal no pide
 permiso. Se pregunta al usuario antes de una orden peligrosa (rm con fuerza,
 sudo), de needs_network: true y de sandbox_permissions: "require_escalated",
 que exige justification. Si el sandbox bloquea una orden, el arnés ofrece al
@@ -288,6 +287,16 @@ def private_directory(path):
     return path
 
 
+def temporal_manual(carpeta):
+    if carpeta is None:
+        return ('\nEsta sesión no tiene carpeta temporal propia: deja tus archivos de prueba y temporales en '
+                '.tmp-alfalfa/, no los incluyas en los commits y bórralos al terminar.\n')
+    return ('\nCarpeta temporal de esta sesión: ' + str(carpeta) + '\nDeja ahí, con su ruta absoluta, tus guiones de '
+            'prueba, registros y demás temporales, nunca en el proyecto. read_file, write_file, '
+            'edit_file y apply_patch la aceptan, y las órdenes también. Lo que el usuario pidió o debe conservar va '
+            'en el proyecto: la carpeta temporal se borra con la sesión o tras unos días sin uso.\n')
+
+
 _CARGAR_EQUIPO = object()
 
 
@@ -356,6 +365,7 @@ class TerminalManager:
         if parent is not None and not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', str(parent)):
             raise ValueError('Sesión padre inválida.')
         self.directory = sessions / ident
+        self.temporal = None
         if resume and not self.directory.is_dir():
             raise ValueError('No existe esa sesión en el hogar de AlfalfaCode.')
         private_directory(self.directory)
@@ -504,6 +514,9 @@ class TerminalManager:
             private_directory(private_directory(self.directory / 'native') / ident)
             if self.auditoria_equipo:
                 self.auditoria_equipo.anotar(self.task, 'sesion')
+            if not self.read_only:
+                temporales.limpiar(sessions)
+                self.temporal = temporales.abrir(self.task['cwd'], ident)
             self.save()
         except BaseException:
             self.close()
@@ -528,6 +541,7 @@ class TerminalManager:
             self.diagnosticos.matar()  # lo que no cerró cerrar_diagnosticos
         if getattr(self, 'fondo', None) is not None:
             self.fondo.cerrar()  # los registros de procesos terminados: ya nadie puede pedirlos
+        temporales.cerrar(getattr(self, 'temporal', None))
         if self._lock is not None:
             os.close(self._lock)
             self._lock = None
@@ -893,6 +907,7 @@ class TerminalManager:
         rt = NativeRuntime(self, self.task, instructions=INSTRUCTIONS, agent_tone=AGENT_TONE,
                              engine_text=engine_text,
                              manual=lambda model: (MANUAL_BASE if self.sin_plan else MANUAL) + SUBAGENTES_MANUAL
+                             + ('' if self.read_only else temporal_manual(self.temporal))
                              + self.subagentes.descripcion_de_tipos()
                              + (HOOKS_MANUAL if self.hooks and self.hooks.activo() else '')
                              + (modos.PLAN_MANUAL if modos.solo_lee(modos.modo_de(self.task)) else '')
