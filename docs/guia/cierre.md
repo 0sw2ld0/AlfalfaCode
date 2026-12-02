@@ -15,10 +15,11 @@ porque la sesión nueva no ve la conversación). Sirve para algo fuera del
 encargo o para el siguiente paso que recomienda y no va a hacer ahora. Puede
 proponer hasta tres por turno, y no ejecuta nada: viaja en el mismo `cierre`, como
 `sesiones: [{titulo, encargo}]`, y se guarda con el turno. La app enseña una
-tarjeta por propuesta. «Nueva sesión» empieza el encargo aparte, en la misma
-carpeta y con el mismo modelo, esfuerzo y modo, sin cambiar de pantalla: la
-sesión sale en la barra lateral. «Hacerlo aquí» se lo pide a la sesión actual. En
-la terminal se imprime el encargo para abrir otra sesión a mano.
+tarjeta por propuesta. «Nueva sesión…» abre un cuadro donde eliges el modelo y el
+esfuerzo. Ambos empiezan con los valores de la sesión principal. Al confirmar,
+el encargo empieza en la misma carpeta y la sesión aparece en la barra lateral.
+«Hacerlo aquí» se lo pide a la sesión actual. En la terminal se imprime el encargo
+para abrir otra sesión a mano.
 
 La sesión que nace así es hija de la que la propuso: se crea con `--parent ID`, que
 queda guardado en ella y sale como `padre` en `--sessions --json`, y con `--title`
