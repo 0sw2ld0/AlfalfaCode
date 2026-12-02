@@ -200,6 +200,7 @@ public enum PermissionReason: String, CaseIterable, Equatable, Sendable {
     /// del agente. Negarlo sólo los apaga en la sesión.
     case swiftDiagnostics = "diagnosticos_swift"
     case antigravityDelegation = "delegacion_antigravity"
+    case copilotDelegation = "delegacion_copilot"
 
     /// Nombre corto que muestra la tarjeta de permiso.
     public var title: String {
@@ -215,6 +216,7 @@ public enum PermissionReason: String, CaseIterable, Equatable, Sendable {
         case .learn: return "Guardar lo aprendido"
         case .externalContent: return "Contenido externo"
         case .antigravityDelegation: return "Delegar a Antigravity"
+        case .copilotDelegation: return "Consultar a GitHub Copilot"
         case .swiftDiagnostics: return "Diagnósticos de Swift (opcional)"
         }
     }
@@ -413,6 +415,9 @@ public struct PermissionRequest: Equatable, Sendable {
     }
 
     private var baseScope: String? {
+        if reasons.contains(.copilotDelegation) {
+            return "Envía el texto mostrado a GitHub Copilot con tu cuenta de GitHub."
+        }
         if reasons.contains(.antigravityDelegation) {
             return "Envía el texto mostrado a Antigravity con tu cuenta de Google, para un encargo en modo Plan."
         }

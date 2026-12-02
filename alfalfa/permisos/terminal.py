@@ -234,6 +234,7 @@ MOTIVO_TERMINAL = {
     'aprendizaje': 'guardar lo aprendido (memoria o habilidad)',
     'contenido_externo': 'acción tras leer contenido externo',
     'delegacion_antigravity': 'delegar un encargo a Antigravity',
+    'delegacion_copilot': 'enviar una consulta a GitHub Copilot',
 }
 
 
@@ -304,6 +305,8 @@ class TerminalApproval:
                         if args.get('motivo') == 'generar_imagen' else
                         '¿Enviar el texto a Antigravity? [s/N] '
                         if args.get('motivo') == 'delegacion_antigravity' else
+                        '¿Enviar el texto a GitHub Copilot? [s/N] '
+                        if args.get('motivo') == 'delegacion_copilot' else
                         '¿Guardarlo? [s/N] ' if args.get('motivo') == 'aprendizaje' else
                         'SIN SANDBOX: el proceso tendrá todos los permisos del usuario. ¿Ejecutar sin sandbox? [s/N] '
                         if unsandboxed else

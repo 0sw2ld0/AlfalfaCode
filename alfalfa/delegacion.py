@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import shutil
 import signal
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -14,6 +15,8 @@ MAX_PROMPT = 16_000
 MAX_OUTPUT = 16_000
 TIMEOUT = 90
 MOTIVO = 'delegacion_antigravity'
+MOTIVO_COPILOT = 'delegacion_copilot'
+APROBACIONES_EXPLICITAS = frozenset({'generar_imagen', MOTIVO, MOTIVO_COPILOT})
 
 
 def ejecutable():
@@ -157,6 +160,81 @@ async def delegar(runtime, message):
         'motivo': MOTIVO, 'motivos': [MOTIVO],
     })
     return {'text': await antigravity(binary, message)}
+
+
+def ruta_copilot():
+    paths = [path for path in os.get_exec_path() if os.path.isabs(path)]
+    paths.extend((str(Path.home() / '.local/bin'), '/opt/homebrew/bin', '/usr/local/bin'))
+    return os.pathsep.join(paths)
+
+
+def ejecutable_copilot():
+    return shutil.which('copilot', path=ruta_copilot())
+
+
+async def copilot(executable, message, secrets=()):
+    auth = ('COPILOT_GITHUB_TOKEN', 'GH_TOKEN', 'GITHUB_TOKEN')
+    keys = ('HOME', 'USER', 'LOGNAME', 'LANG', 'TMPDIR', 'XDG_CONFIG_HOME', 'GH_CONFIG_DIR', *auth)
+    env = {key: os.environ[key] for key in keys if key in os.environ}
+    env['PATH'] = ruta_copilot()
+    # La CLI interpreta @ruta como adjunto. El JSON conserva el texto sin adjuntar archivos.
+    encoded = json.dumps(message, ensure_ascii=False).replace('@', r'\u0040')
+    prompt = 'Answer the coding question in the JSON string below using only its contents.\n\n' + encoded
+    with TemporaryDirectory(prefix='alfalfa-copilot-') as cwd:
+        env['COPILOT_HOME'] = str(Path(cwd) / 'config')
+        try:
+            async with asyncio.timeout(TIMEOUT):
+                process = await asyncio.create_subprocess_exec(
+                    executable, '--silent', '--no-color', '--no-auto-update', '--no-custom-instructions',
+                    '--disable-builtin-mcps', '--sync-session=off', '--available-tools=ask_user', '--no-ask-user',
+                    cwd=cwd, env=env, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.DEVNULL, start_new_session=True,
+                )
+                try:
+                    process.stdin.write(prompt.encode())
+                    await process.stdin.drain()
+                    process.stdin.close()
+                    output = bytearray()
+                    while chunk := await process.stdout.read(8192):
+                        output.extend(chunk)
+                        if len(output) > MAX_OUTPUT * 4:
+                            raise ValueError('La respuesta de GitHub Copilot excedió el límite de salida.')
+                    code = await process.wait()
+                finally:
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    await process.communicate()
+        except TimeoutError:
+            raise ValueError('La consulta a GitHub Copilot agotó su plazo.') from None
+        except (BrokenPipeError, ConnectionResetError):
+            code = -1
+        except OSError:
+            raise ValueError('No se pudo iniciar GitHub Copilot CLI.') from None
+    if code != 0:
+        raise ValueError('GitHub Copilot CLI rechazó la consulta. Comprueba la versión, la autenticación '
+                         'y que tu organización permita Copilot CLI.')
+    answer = output.decode(errors='replace').strip()
+    if not answer:
+        raise ValueError('GitHub Copilot CLI no devolvió texto.')
+    return tapar(answer, secrets)[:MAX_OUTPUT]
+
+
+async def delegar_copilot(runtime, message):
+    binary = ejecutable_copilot()
+    if binary is None:
+        raise ValueError('No se encontró GitHub Copilot CLI (copilot).')
+    from .contenido_externo import secretos
+
+    secrets = secretos(runtime)
+    message = encargo(message, secrets)
+    await runtime.approve({
+        'argv': ['delegate_copilot', json.dumps({'message': message}, ensure_ascii=False)],
+        'purpose': 'Enviar el texto de esta consulta a GitHub Copilot con tu cuenta de GitHub',
+        'motivo': MOTIVO_COPILOT, 'motivos': [MOTIVO_COPILOT],
+    })
+    return {'text': await copilot(binary, message, secrets)}
 
 
 async def consultar(model, message):

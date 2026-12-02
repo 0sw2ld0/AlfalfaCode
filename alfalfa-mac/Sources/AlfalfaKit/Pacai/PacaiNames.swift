@@ -135,21 +135,23 @@ enum PacaiNames {
         "reason": [
             "ajeno": "not_by_agent", "app": "app", "aprendizaje": "learning", "auto": "auto",
             "contenido_externo": "external_content", "continuacion": "continuation",
-            "delegacion_antigravity": "antigravity_delegation", "desconocido": "unknown", "detenida": "stopped",
-            "diagnosticos_swift": "swift_diagnostics", "edicion": "edit", "editado_despues": "edited_later",
-            "en_uso": "in_use", "entregado": "delivered", "generar_imagen": "image_generation", "manual": "manual",
-            "mcp": "mcp", "modo": "mode", "navegador": "browser", "no_existe": "not_found", "peligroso": "dangerous",
-            "red": "network", "regla": "rule", "reintento": "sandbox_retry", "salir_sandbox": "outside_sandbox",
+            "delegacion_antigravity": "antigravity_delegation", "delegacion_copilot": "copilot_delegation",
+            "desconocido": "unknown", "detenida": "stopped", "diagnosticos_swift": "swift_diagnostics",
+            "edicion": "edit", "editado_despues": "edited_later", "en_uso": "in_use", "entregado": "delivered",
+            "generar_imagen": "image_generation", "manual": "manual", "mcp": "mcp", "modo": "mode",
+            "navegador": "browser", "no_existe": "not_found", "peligroso": "dangerous", "red": "network",
+            "regla": "rule", "reintento": "sandbox_retry", "salir_sandbox": "outside_sandbox",
             "sin_vision": "no_vision", "solo_lectura": "read_only", "umbral": "threshold"
         ],
         "reasons": [
             "ajeno": "not_by_agent", "app": "app", "aprendizaje": "learning", "auto": "auto",
             "contenido_externo": "external_content", "continuacion": "continuation",
-            "delegacion_antigravity": "antigravity_delegation", "desconocido": "unknown", "detenida": "stopped",
-            "diagnosticos_swift": "swift_diagnostics", "edicion": "edit", "editado_despues": "edited_later",
-            "en_uso": "in_use", "entregado": "delivered", "generar_imagen": "image_generation", "manual": "manual",
-            "mcp": "mcp", "modo": "mode", "navegador": "browser", "no_existe": "not_found", "peligroso": "dangerous",
-            "red": "network", "regla": "rule", "reintento": "sandbox_retry", "salir_sandbox": "outside_sandbox",
+            "delegacion_antigravity": "antigravity_delegation", "delegacion_copilot": "copilot_delegation",
+            "desconocido": "unknown", "detenida": "stopped", "diagnosticos_swift": "swift_diagnostics",
+            "edicion": "edit", "editado_despues": "edited_later", "en_uso": "in_use", "entregado": "delivered",
+            "generar_imagen": "image_generation", "manual": "manual", "mcp": "mcp", "modo": "mode",
+            "navegador": "browser", "no_existe": "not_found", "peligroso": "dangerous", "red": "network",
+            "regla": "rule", "reintento": "sandbox_retry", "salir_sandbox": "outside_sandbox",
             "sin_vision": "no_vision", "solo_lectura": "read_only", "umbral": "threshold"
         ],
         "result": [

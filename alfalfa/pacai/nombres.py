@@ -137,7 +137,7 @@ _MOTIVOS = {'peligroso': 'dangerous', 'red': 'network', 'salir_sandbox': 'outsid
             'reintento': 'sandbox_retry', 'regla': 'rule', 'modo': 'mode', 'edicion': 'edit',
             'navegador': 'browser', 'contenido_externo': 'external_content', 'aprendizaje': 'learning',
             'generar_imagen': 'image_generation', 'app': 'app', 'mcp': 'mcp', 'diagnosticos_swift': 'swift_diagnostics',
-            'delegacion_antigravity': 'antigravity_delegation',
+            'delegacion_antigravity': 'antigravity_delegation', 'delegacion_copilot': 'copilot_delegation',
             'sin_vision': 'no_vision', 'desconocido': 'unknown', 'entregado': 'delivered',
             'continuacion': 'continuation', 'detenida': 'stopped', 'ajeno': 'not_by_agent',
             'editado_despues': 'edited_later', 'umbral': 'threshold', 'auto': 'auto', 'manual': 'manual',
@@ -197,7 +197,7 @@ YA_EN_INGLES = frozenset({
     'completed', 'failed', 'blocked', 'interrupted', 'running', 'waiting', 'starting', 'error', 'pending',
     'in_progress', 'pass', 'failure', 'passed', 'auto', 'manual', 'plan', 'add', 'remove', 'mcp', 'app', 'cache',
     'ollama', 'searxng', 'active', 'deprecated', 'retired', 'low', 'medium', 'high', 'xhigh', 'max',
-    'commands', 'interface', 'skills',
+    'commands', 'interface', 'skills', 'delegate_copilot',
 })
 
 # Órdenes `alfalfa.*` del cliente con un valor enumerado: campo inglés → valor inglés → valor v2. Un valor que no

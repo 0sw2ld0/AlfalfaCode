@@ -409,7 +409,7 @@ def test_the_four_reasons_are_the_same_everywhere():
     # memoria o una habilidad, alfalfa/aprendizaje) no son de la política.
     assert MOTIVOS == ('peligroso', 'red', 'salir_sandbox', 'reintento', 'regla', 'modo')
     assert set(MOTIVO_TERMINAL) == set(MOTIVOS) | {
-        'edicion', 'aprendizaje', 'contenido_externo', 'delegacion_antigravity',
+        'edicion', 'aprendizaje', 'contenido_externo', 'delegacion_antigravity', 'delegacion_copilot',
     }
     assert set(MOTIVOS) == set(REQUESTS) | {'regla', 'modo'}
 

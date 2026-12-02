@@ -888,7 +888,7 @@ class TerminalManager:
         return docs
 
     def runtime(self):
-        from .delegacion import ejecutable
+        from .delegacion import ejecutable, ejecutable_copilot
 
         rt = NativeRuntime(self, self.task, instructions=INSTRUCTIONS, agent_tone=AGENT_TONE,
                              engine_text=engine_text,
@@ -923,7 +923,9 @@ class TerminalManager:
                              # Compactación de Codex: 90 % de la ventana o --compact-at, y a mano.
                              compaction='codex', compact_limit=self.compact_limit,
                              delegate_antigravity=not (self.equipo or self.read_only)
-                             and ejecutable() is not None)
+                             and ejecutable() is not None,
+                             delegate_copilot=not (self.equipo or self.read_only)
+                             and ejecutable_copilot() is not None)
         if self.navegador is not None:
             from .navegador import TOOLS as HERRAMIENTAS_DEL_NAVEGADOR
             rt.tool_specs = list(rt.tool_specs) + getattr(self.navegador, 'tools', HERRAMIENTAS_DEL_NAVEGADOR)
