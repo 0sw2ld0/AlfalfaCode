@@ -223,7 +223,7 @@ def secretos(runtime):
 # cada `git status` esperaba al usuario, también en Auto y en Omitir permisos.
 # Su salida sigue llegando al modelo marcada como datos (`externa`).
 CONTAMINAN = frozenset({'read_web', 'web_search', 'app_state', 'buscar_sesiones', 'adjunto',
-                         'delegate_antigravity', 'referencia_lluvia'})
+                         'delegate_antigravity', 'delegate_copilot', 'referencia_lluvia'})
 # El archivo con el que se abre una lluvia de ideas: es la pregunta del usuario. Contamina como
 # cualquier adjunto, salvo para los turnos de participante que reserva el motor (`turno_de_lluvia`).
 REFERENCIA_LLUVIA = 'referencia_lluvia'

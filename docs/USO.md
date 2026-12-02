@@ -469,6 +469,24 @@ En el mapa de PACAI corresponden a `image_codex_model` y `image_codex_effort`.
 El cliente recibe la ruta y las dimensiones reales
 del resultado. [Generar un PNG con Codex](guia/imagenes.md#generar-un-png-con-codex).
 
+## Consultar a GitHub Copilot CLI
+
+Instala [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli)
+y comprueba que tu cuenta tenga acceso. Desde una sesión nativa, pide por ejemplo
+«Consulta a GitHub Copilot si este cambio cubre los casos límite». AlfalfaCode
+muestra el texto antes de enviarlo y recibe la respuesta en el mismo chat.
+La herramienta es `delegate_copilot` y el permiso en PACAI es `copilot_delegation`.
+Cada consulta se inicia en una carpeta temporal, usa el contexto incluido en el
+texto aprobado y se ejecuta con las herramientas de Copilot deshabilitadas.
+Está disponible fuera de los proyectos con política de equipo y las sesiones
+de revisión o de solo lectura.
+
+La consulta usa la autenticación que Copilot CLI pueda recuperar del almacén
+del sistema o de GitHub CLI. Cuando no pueda recuperarla, puedes iniciar AlfalfaCode
+con la variable `COPILOT_GITHUB_TOKEN` configurada para tu cuenta. La política de
+Copilot CLI de tu organización sigue aplicándose.
+[Opciones de autenticación](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/authenticate-copilot-cli).
+
 ## Lluvia de ideas y prototipos
 
 En macOS, abre **Lluvia de ideas** desde el menú de modo. **Guardar como grupo…**

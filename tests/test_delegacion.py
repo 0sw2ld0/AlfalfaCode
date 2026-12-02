@@ -181,3 +181,68 @@ raise SystemExit(terminal.main())
         result = await client.call_tool('delegate_alfalfa', {'message': 'too many'})
         assert result.isError
         assert 'tres consultas' in result.content[0].text
+
+
+@pytest.fixture
+def fake_copilot(tmp_path):
+    path = tmp_path / 'copilot'
+    path.write_text('#!' + sys.executable + '\n' + r"""
+import json
+import os
+import sys
+from pathlib import Path
+
+assert '--available-tools=ask_user' in sys.argv
+assert '--no-ask-user' in sys.argv
+assert '--disable-builtin-mcps' in sys.argv
+assert '--sync-session=off' in sys.argv
+assert 'OPENAI_API_KEY' not in os.environ
+assert Path(os.environ['COPILOT_HOME']).resolve() == Path.cwd() / 'config'
+assert not list(Path.cwd().iterdir())
+
+prompt = sys.stdin.read().split('\n\n', 1)[1]
+assert '@' not in prompt
+message = json.loads(prompt)
+if message == 'blocked':
+    print('private diagnostic', file=sys.stderr)
+    raise SystemExit(1)
+if message == 'oversized':
+    print('x' * 200_000)
+else:
+    print('Respuesta: ' + message)
+""")
+    path.chmod(0o700)
+    return path
+
+
+async def test_copilot_devuelve_texto_solo_despues_de_aprobar(monkeypatch, fake_copilot):
+    from alfalfa import contenido_externo
+
+    monkeypatch.setattr(delegacion, 'ejecutable_copilot', lambda: fake_copilot)
+    monkeypatch.setattr(contenido_externo, 'secretos', lambda _: ['replace-this-secret'])
+    monkeypatch.setenv('OPENAI_API_KEY', 'not-for-copilot')
+    manager = SimpleNamespace(task={'modo': 'omitir'}, event=AsyncMock())
+    approval = AsyncMock(side_effect=ValueError('denegado'))
+    runtime = SimpleNamespace(approve=AprobacionConModo(approval, manager))
+    launch = AsyncMock(wraps=delegacion.copilot)
+    monkeypatch.setattr(delegacion, 'copilot', launch)
+
+    with pytest.raises(ValueError, match='denegado'):
+        await delegacion.delegar_copilot(runtime, 'Revisa @main.py: replace-this-secret')
+    request = approval.call_args.args[0]
+    assert request['motivo'] == 'delegacion_copilot'
+    assert json.loads(request['argv'][1]) == {'message': 'Revisa @main.py: [REDACTADO]'}
+    launch.assert_not_awaited()
+
+    approval.side_effect = None
+    result = await delegacion.delegar_copilot(runtime, 'Revisa @main.py: replace-this-secret')
+    assert result == {'text': 'Respuesta: Revisa @main.py: [REDACTADO]'}
+
+
+@pytest.mark.parametrize(('message', 'error'), [
+    ('blocked', 'organización permita Copilot CLI'),
+    ('oversized', 'límite de salida'),
+])
+async def test_copilot_no_devuelve_diagnosticos_ni_salida_excesiva(fake_copilot, message, error):
+    with pytest.raises(ValueError, match=error):
+        await asyncio.wait_for(delegacion.copilot(fake_copilot, message), timeout=5)

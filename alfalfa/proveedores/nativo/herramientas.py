@@ -391,6 +391,9 @@ TOOLS = [
     schema('delegate_antigravity', 'Ask Antigravity for a second opinion on a self-contained coding task. '
            'The user approves the exact text sent to Google. Send only the context needed for text analysis. '
            'Do not repeat a rejected or failed delegation.', {'message': STRING}, ['message']),
+    schema('delegate_copilot', 'Ask GitHub Copilot for a second opinion on a self-contained coding task, only '
+           'when the user asks to use Copilot. The user approves the text sent to GitHub. Include only the '
+           'necessary context. Do not repeat rejected or failed calls.', {'message': STRING}, ['message']),
     schema('update_plan', 'Keep the task list the user sees under your messages, like Codex update_plan. '
            'For work of several steps send the whole list in order with short imperative steps; exactly one '
            'step is in_progress while you work and none when everything is done. Send it again when a step '
@@ -1165,6 +1168,9 @@ class WorkspaceTools:
                 raise ValueError('La delegación a Antigravity no está disponible en esta sesión.')
             from ...delegacion import delegar
             return await delegar(self.runtime, args['message'])
+        if name == 'delegate_copilot':
+            from ...delegacion import delegar_copilot
+            return await delegar_copilot(self.runtime, args['message'])
         if name == 'generate_image':
             # Su tarjeta obligatoria ya cubre el envío tras leer contenido externo.
             return await imagenes.generar(self, args)

@@ -102,10 +102,12 @@ class AprobacionConModo:
             setattr(self.interior, nombre, valor)
 
     async def __call__(self, args):
+        from ..delegacion import APROBACIONES_EXPLICITAS
+
         # Omitir permisos es una elección expresa del usuario: tampoco pregunta tras leer
         # contenido externo, pero lo deja dicho en la conversación con su origen.
         if (modo_de(self.manager.task) == OMITIR and not args.get('_equipo')
-                and args.get('motivo') not in ('generar_imagen', 'delegacion_antigravity')):
+                and args.get('motivo') not in APROBACIONES_EXPLICITAS):
             import shlex
 
             from ..auditoria_equipo import marcar_respuesta
