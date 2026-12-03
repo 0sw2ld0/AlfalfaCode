@@ -1,1 +1,4 @@
-AlfalfaCode ahora se publica en YuntaKit. La app, la CLI y el instalador buscan allí sus próximas actualizaciones.
+Los archivos temporales del agente ya no se quedan en tu proyecto: van a una carpeta privada que se borra con la sesión. Las carpetas .tmp-alfalfa que ya tengas puedes borrarlas tú.
+Los enlaces a archivos de las respuestas se abren con un clic, y con clic derecho puedes abrirlos con otra app, guardarlos, copiar su ruta o su contenido y mostrarlos en el Finder.
+Puedes consultar a GitHub Copilot desde AlfalfaCode.
+Puedes elegir el modelo y el esfuerzo de una sesión hija.
